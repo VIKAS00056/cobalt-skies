@@ -1,143 +1,167 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Sparkles, MapPin, Mail, Phone, Instagram, Youtube, Twitter, Disc as Discord, Heart } from 'lucide-react';
+import { ArrowUpRight, Instagram, Youtube, Twitter, Mail, Phone, MapPin } from 'lucide-react';
+import BrandMark from './BrandMark';
 
 export const Footer = () => {
   return (
-    <footer className="relative bg-navy-950 border-t border-cobalt-500/20 text-slate-400 text-sm overflow-hidden pt-16 pb-12">
-      {/* Background glow orb */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-96 h-32 bg-cobalt-600/10 blur-[100px] pointer-events-none"></div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 mb-12">
-          {/* Brand Column */}
-          <div className="lg:col-span-2 space-y-4">
-            <Link to="/" className="flex items-center space-x-2.5">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cobalt-700 via-cobalt-500 to-electric-cyan flex items-center justify-center shadow-glow-cobalt">
-                <Sparkles className="w-5 h-5 text-white" />
-              </div>
-              <div>
-                <span className="text-xl font-extrabold tracking-wider font-display text-white uppercase flex items-center">
-                  COBALT<span className="text-electric-cyan ml-1.5 font-light">SKIES</span>
+    <footer className="relative z-[2] bg-swiss-ink text-swiss-paper border-t border-swiss-ink overflow-hidden">
+      {/* Top Ruled Columns */}
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-14 lg:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-8">
+          {/* Brand Summary */}
+          <div className="lg:col-span-4 space-y-5">
+            <Link to="/" className="inline-flex items-center gap-3 group">
+              <BrandMark size={38} inverted />
+              <div className="leading-none">
+                <span className="block font-poster font-black text-xl tracking-[-0.04em] uppercase">
+                  Cobalt Skies
                 </span>
-                <span className="block text-[10px] tracking-widest text-cobalt-400 font-mono -mt-1 uppercase">
-                  National College Fest 2026
+                <span className="block font-index text-[10px] tracking-[0.2em] text-swiss-paper/60 uppercase mt-1">
+                  National Festival · 2026
                 </span>
               </div>
             </Link>
 
-            <p className="text-slate-400 max-w-sm leading-relaxed text-sm">
-              The premier national techno-cultural and gaming festival. Uniting over 10,000 students across 150+ institutions for 3 days of innovation, musical spectacles, and high-voltage esports tournaments.
+            <p className="text-sm text-swiss-paper/70 max-w-xs leading-relaxed">
+              Three days of student-run engineering, live music, stage design, and LAN tournaments at Royal Crest Campus.
             </p>
 
-            <div className="flex items-center space-x-3 pt-2">
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-xl bg-navy-850 border border-cobalt-500/30 flex items-center justify-center text-slate-300 hover:text-electric-cyan hover:border-electric-cyan transition-colors"
-              >
-                <Instagram className="w-4 h-4" />
-              </a>
-              <a
-                href="https://youtube.com"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-xl bg-navy-850 border border-cobalt-500/30 flex items-center justify-center text-slate-300 hover:text-electric-cyan hover:border-electric-cyan transition-colors"
-              >
-                <Youtube className="w-4 h-4" />
-              </a>
-              <a
-                href="https://discord.com"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-xl bg-navy-850 border border-cobalt-500/30 flex items-center justify-center text-slate-300 hover:text-electric-cyan hover:border-electric-cyan transition-colors"
-              >
-                <Discord className="w-4 h-4" />
-              </a>
-              <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noreferrer"
-                className="w-9 h-9 rounded-xl bg-navy-850 border border-cobalt-500/30 flex items-center justify-center text-slate-300 hover:text-electric-cyan hover:border-electric-cyan transition-colors"
-              >
-                <Twitter className="w-4 h-4" />
-              </a>
+            <div className="flex items-center gap-2 pt-1">
+              {[
+                { href: 'https://instagram.com', label: 'Instagram', Icon: Instagram },
+                { href: 'https://youtube.com', label: 'YouTube', Icon: Youtube },
+                { href: 'https://twitter.com', label: 'Twitter', Icon: Twitter },
+              ].map(({ href, label, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={label}
+                  className="w-10 h-10 border border-swiss-paper/25 flex items-center justify-center text-swiss-paper/80 hover:bg-swiss-cobalt hover:border-swiss-cobalt hover:text-swiss-paper transition-colors"
+                >
+                  <Icon className="w-4 h-4" />
+                </a>
+              ))}
             </div>
           </div>
 
-          {/* Quick Links */}
-          <div className="space-y-3">
-            <h4 className="text-white font-semibold tracking-wider font-display text-sm uppercase">Quick Links</h4>
-            <ul className="space-y-2 text-sm">
+          {/* Index */}
+          <div className="lg:col-span-2 space-y-4">
+            <h4 className="font-index text-[11px] font-semibold uppercase tracking-[0.18em] text-swiss-acid">
+              / Index
+            </h4>
+            <ul className="space-y-2.5 text-sm text-swiss-paper/80">
+              {[
+                { label: 'Home', to: '/' },
+                { label: 'Events Programme', to: '/events' },
+                { label: 'Arcade & LAN', to: '/games' },
+                { label: 'My Passes', to: '/dashboard' },
+              ].map((item) => (
+                <li key={item.label}>
+                  <Link
+                    to={item.to}
+                    className="inline-flex items-center gap-1 hover:text-swiss-acid transition-colors"
+                  >
+                    <span>{item.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Tracks */}
+          <div className="lg:col-span-3 space-y-4">
+            <h4 className="font-index text-[11px] font-semibold uppercase tracking-[0.18em] text-swiss-acid">
+              / Tracks
+            </h4>
+            <ul className="space-y-2.5 text-sm text-swiss-paper/80">
               <li>
-                <Link to="/" className="hover:text-electric-cyan transition-colors">Home</Link>
+                <Link to="/events?category=Technical" className="hover:text-swiss-acid transition-colors">
+                  Technical & Robotics
+                </Link>
               </li>
               <li>
-                <a href="/#about" className="hover:text-electric-cyan transition-colors">About Cobalt Skies</a>
+                <Link to="/events?category=Music+%26+Dance" className="hover:text-swiss-acid transition-colors">
+                  Battle of the Bands
+                </Link>
               </li>
               <li>
-                <Link to="/events" className="hover:text-electric-cyan transition-colors">Fest Events</Link>
+                <Link to="/events?category=Cultural" className="hover:text-swiss-acid transition-colors">
+                  Fashion & Stage
+                </Link>
               </li>
               <li>
-                <Link to="/games" className="hover:text-electric-cyan transition-colors">Gaming Tournaments</Link>
+                <Link to="/games?category=Esports+(PC)" className="hover:text-swiss-acid transition-colors">
+                  Valorant 240Hz LAN
+                </Link>
               </li>
               <li>
-                <Link to="/dashboard" className="hover:text-electric-cyan transition-colors">My Registrations</Link>
+                <Link to="/games?category=Mobile+Gaming" className="hover:text-swiss-acid transition-colors">
+                  BGMI Squad Arena
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* Event Categories */}
-          <div className="space-y-3">
-            <h4 className="text-white font-semibold tracking-wider font-display text-sm uppercase">Categories</h4>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link to="/events?category=Technical" className="hover:text-electric-cyan transition-colors">Technical & Hackathons</Link>
-              </li>
-              <li>
-                <Link to="/events?category=Music+%26+Dance" className="hover:text-electric-cyan transition-colors">Battle of Bands</Link>
-              </li>
-              <li>
-                <Link to="/events?category=Cultural" className="hover:text-electric-cyan transition-colors">Fashion Walk & Nukkad</Link>
-              </li>
-              <li>
-                <Link to="/games?category=Esports+(PC)" className="hover:text-electric-cyan transition-colors">Valorant LAN</Link>
-              </li>
-              <li>
-                <Link to="/games?category=Mobile+Gaming" className="hover:text-electric-cyan transition-colors">BGMI Warzone</Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Contact Details */}
-          <div className="space-y-3">
-            <h4 className="text-white font-semibold tracking-wider font-display text-sm uppercase">Fest Secretariat</h4>
-            <div className="space-y-2.5 text-sm">
-              <div className="flex items-start space-x-2.5">
-                <MapPin className="w-4 h-4 text-cobalt-400 mt-1 flex-shrink-0" />
-                <span>Royal Crest Campus, University Blvd, Tech City – 560100</span>
+          {/* Secretariat */}
+          <div className="lg:col-span-3 space-y-4">
+            <h4 className="font-index text-[11px] font-semibold uppercase tracking-[0.18em] text-swiss-acid">
+              / Secretariat
+            </h4>
+            <div className="space-y-3 text-sm text-swiss-paper/75">
+              <div className="flex items-start gap-2.5">
+                <MapPin className="w-4 h-4 text-swiss-cobalt mt-0.5 shrink-0" />
+                <span>Royal Crest Campus, University Blvd, Tech City 560100</span>
               </div>
-              <div className="flex items-center space-x-2.5">
-                <Mail className="w-4 h-4 text-cobalt-400 flex-shrink-0" />
-                <a href="mailto:support@cobaltskies.com" className="hover:text-electric-cyan">support@cobaltskies.com</a>
+              <div className="flex items-center gap-2.5">
+                <Mail className="w-4 h-4 text-swiss-cobalt shrink-0" />
+                <a href="mailto:support@cobaltskies.com" className="hover:text-swiss-paper transition-colors">
+                  support@cobaltskies.com
+                </a>
               </div>
-              <div className="flex items-center space-x-2.5">
-                <Phone className="w-4 h-4 text-cobalt-400 flex-shrink-0" />
+              <div className="flex items-center gap-2.5">
+                <Phone className="w-4 h-4 text-swiss-cobalt shrink-0" />
                 <span>+91 98765 43210 / 11</span>
               </div>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Bottom Bar */}
-        <div className="pt-8 mt-8 border-t border-cobalt-500/10 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 space-y-4 md:space-y-0">
-          <p>© 2026 COBALT SKIES. All rights reserved. Managed by Student Festival Council.</p>
-          <div className="flex items-center space-x-6">
-            <span className="flex items-center">
-              Built with <Heart className="w-3.5 h-3.5 text-rose-500 mx-1 fill-rose-500" /> for Collegiate Excellence
-            </span>
-            <Link to="/admin" className="hover:text-slate-400 transition-colors">Admin Portal</Link>
+      {/* Monumental Architectural Poster Sign-Off */}
+      <div className="border-t border-swiss-paper/15 bg-swiss-cobalt text-swiss-paper">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-6 md:py-8 overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <p className="font-poster font-black uppercase tracking-[-0.05em] leading-[0.84] text-[14vw] sm:text-[9.5vw] lg:text-[118px] select-none">
+              Cobalt Skies
+            </p>
+            <div className="sm:text-right shrink-0 pb-1">
+              <p className="font-index text-[11px] uppercase tracking-[0.2em] text-swiss-paper/80">
+                Nov 20 — 22, 2026
+              </p>
+              <Link
+                to="/events"
+                className="inline-flex items-center gap-1 mt-1 font-index text-xs font-bold uppercase tracking-[0.14em] text-swiss-acid hover:underline underline-offset-4"
+              >
+                <span>Register Now</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Legal Strip */}
+      <div className="bg-swiss-ink border-t border-swiss-paper/15">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 font-index text-[10px] uppercase tracking-[0.16em] text-swiss-paper/55">
+          <span>© 2026 Cobalt Skies · Student Festival Council</span>
+          <div className="flex items-center gap-6">
+            <Link to="/admin" className="hover:text-swiss-paper transition-colors">
+              Admin Console
+            </Link>
+            <span>Edition 09</span>
           </div>
         </div>
       </div>

@@ -1,92 +1,101 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Gamepad2, Trophy, Users, Monitor, Calendar, MapPin, ArrowRight } from 'lucide-react';
+import { ArrowUpRight, Monitor, Users, MapPin } from 'lucide-react';
 
 export const GameCard = ({ game, onRegisterClick }) => {
+  const maxSlots = Number(game.maxSlots) || 0;
+  const filledSlots = Number(game.currentSlotsFilled) || 0;
+  const fillPercent = maxSlots > 0 ? Math.min(100, Math.round((filledSlots / maxSlots) * 100)) : 0;
+
   return (
-    <div className="group rounded-2xl bg-gradient-to-b from-navy-850 to-navy-900 border border-electric-cyan/20 overflow-hidden flex flex-col justify-between transition-all duration-300 hover:border-electric-cyan/60 hover:shadow-glow-cyan hover:-translate-y-1">
-      {/* Top Media Banner */}
-      <div className="relative aspect-[16/9] overflow-hidden bg-black">
+    <article className="group border border-swiss-paper/25 bg-swiss-ink-soft text-swiss-paper flex flex-col justify-between transition-all duration-300 hover:border-swiss-acid hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal-acid">
+      {/* Arena Visual */}
+      <div className="relative aspect-[16/10] overflow-hidden bg-black border-b border-swiss-paper/20">
         <img
           src={game.posterUrl}
           alt={game.title}
-          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100"
+          className="w-full h-full object-cover grayscale-[35%] contrast-110 transition-all duration-500 ease-out group-hover:grayscale-0 group-hover:scale-[1.05]"
           loading="lazy"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy-900 via-navy-900/50 to-transparent"></div>
-
-        {/* Top Floating Cyber Tags */}
-        <div className="absolute top-3 left-3 flex flex-wrap gap-1.5">
-          <span className="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-black/80 border border-electric-cyan/50 text-electric-cyan backdrop-blur-md flex items-center space-x-1">
-            <Gamepad2 className="w-3.5 h-3.5" />
-            <span>{game.category}</span>
-          </span>
-        </div>
-
-        {/* Entry Fee Pill */}
-        <div className="absolute bottom-3 right-3">
-          <span className="px-3 py-1 rounded-xl text-sm font-black bg-black/85 border border-electric-cyan/60 text-white backdrop-blur-md shadow-lg flex items-center space-x-1">
-            <span className="text-electric-cyan">₹</span>
-            <span>{game.fee}</span>
-          </span>
-        </div>
+        <span className="absolute top-0 left-0 px-2.5 py-1 bg-swiss-acid text-swiss-ink font-index text-[10px] font-bold uppercase tracking-[0.16em]">
+          {game.category}
+        </span>
+        <span className="absolute bottom-0 right-0 px-3 py-1.5 bg-swiss-ink text-swiss-paper border-t border-l border-swiss-paper/30 font-index text-xs font-bold tabular-nums">
+          ₹{game.fee}
+        </span>
       </div>
 
-      {/* Card Body */}
-      <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+      {/* Tournament Specs */}
+      <div className="p-5 flex-1 flex flex-col justify-between gap-5">
         <div>
-          <h3 className="text-lg font-extrabold text-white group-hover:text-electric-cyan transition-colors line-clamp-1 font-display tracking-wide">
+          <h3 className="font-poster font-extrabold text-xl uppercase tracking-[-0.025em] leading-[1.08] text-swiss-paper group-hover:text-swiss-acid transition-colors line-clamp-2">
             {game.title}
           </h3>
-
-          <p className="mt-1.5 text-xs text-slate-400 line-clamp-2 leading-relaxed">
+          <p className="mt-2 text-xs text-swiss-paper/65 line-clamp-2 leading-relaxed">
             {game.shortDescription}
           </p>
 
-          {/* Tournament Specifications Matrix */}
-          <div className="mt-4 pt-3 border-t border-cobalt-500/20 space-y-2 text-xs text-slate-300">
-            <div className="flex items-center space-x-2">
-              <Monitor className="w-3.5 h-3.5 text-electric-cyan flex-shrink-0" />
-              <span className="truncate text-slate-300 font-mono text-[11px]">{game.platform}</span>
+          <div className="mt-4 pt-3 border-t border-swiss-paper/15 space-y-1.5 font-index text-[11px] text-swiss-paper/80">
+            <div className="flex items-center gap-2">
+              <Monitor className="w-3.5 h-3.5 text-swiss-acid shrink-0" />
+              <span className="truncate">{game.platform}</span>
             </div>
-            <div className="flex items-center space-x-2">
-              <Users className="w-3.5 h-3.5 text-electric-cyan flex-shrink-0" />
+            <div className="flex items-center gap-2">
+              <Users className="w-3.5 h-3.5 text-swiss-acid shrink-0" />
               <span>
                 {game.isTeam
-                  ? `Team Roster: ${game.playersPerTeam} Players`
-                  : 'Solo 1v1 Battle'}
+                  ? `Squad of ${game.playersPerTeam}`
+                  : '1v1 Solo Bracket'}
               </span>
             </div>
-            <div className="flex items-center space-x-2">
-              <MapPin className="w-3.5 h-3.5 text-electric-cyan flex-shrink-0" />
+            <div className="flex items-center gap-2">
+              <MapPin className="w-3.5 h-3.5 text-swiss-acid shrink-0" />
               <span className="truncate">{game.venue}</span>
             </div>
           </div>
+
+          {/* Slot Capacity Meter */}
+          {maxSlots > 0 && (
+            <div className="mt-4 pt-3 border-t border-swiss-paper/15">
+              <div className="flex items-center justify-between font-index text-[10px] uppercase tracking-[0.14em] mb-1.5">
+                <span className="text-swiss-paper/55">Slots Filled</span>
+                <span className="text-swiss-acid font-semibold tabular-nums">
+                  {filledSlots} / {maxSlots}
+                </span>
+              </div>
+              <div className="h-1.5 w-full bg-swiss-paper/15 overflow-hidden">
+                <div
+                  className="h-full bg-swiss-acid transition-all duration-500"
+                  style={{ width: `${fillPercent}%` }}
+                />
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Buttons */}
-        <div className="pt-3 border-t border-cobalt-500/20 flex items-center space-x-2">
+        {/* Actions */}
+        <div className="grid grid-cols-2 border border-swiss-paper/30 divide-x divide-swiss-paper/30">
           <Link
             to={`/games/${game.slug}`}
-            className="flex-1 text-center py-2 px-3 rounded-xl bg-navy-950 hover:bg-navy-800 border border-electric-cyan/30 text-xs font-semibold text-slate-200 transition-colors"
+            className="py-2.5 text-center font-index text-[10px] font-bold uppercase tracking-[0.14em] text-swiss-paper hover:bg-swiss-paper/10 transition-colors"
           >
-            Rules & Bracket
+            Rules
           </Link>
           <button
             onClick={() => onRegisterClick && onRegisterClick(game)}
             disabled={!game.registrationOpen}
-            className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center space-x-1 ${
+            className={`py-2.5 font-index text-[10px] font-bold uppercase tracking-[0.14em] flex items-center justify-center gap-1 transition-colors ${
               game.registrationOpen
-                ? 'bg-gradient-to-r from-cyan-500 via-cobalt-600 to-cobalt-700 hover:from-cyan-400 hover:to-cobalt-600 text-white shadow-glow-cyan'
-                : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
+                ? 'bg-swiss-acid text-swiss-ink hover:bg-swiss-cobalt hover:text-swiss-paper'
+                : 'bg-swiss-paper/10 text-swiss-paper/40 cursor-not-allowed'
             }`}
           >
-            <span>{game.registrationOpen ? 'Enter Arena' : 'Slots Full'}</span>
-            {game.registrationOpen && <ArrowRight className="w-3.5 h-3.5" />}
+            <span>{game.registrationOpen ? 'Enter LAN' : 'Full'}</span>
+            {game.registrationOpen && <ArrowUpRight className="w-3 h-3" />}
           </button>
         </div>
       </div>
-    </div>
+    </article>
   );
 };
 

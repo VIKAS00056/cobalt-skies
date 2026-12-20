@@ -1,57 +1,89 @@
 import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { SWISS_EASE } from '../motion/MotionPrimitives';
 
-export const CountdownTimer = ({ targetDate = '2026-11-20T10:00:00' }) => {
-  const [timeLeft, setTimeLeft] = useState({
-    days: 0,
-    hours: 0,
-    minutes: 0,
-    seconds: 0,
-  });
+const computeTimeLeft = (targetDate) => {
+  const difference = +new Date(targetDate) - +new Date();
+  if (difference <= 0) {
+    return { days: 0, hours: 0, minutes: 0, seconds: 0, expired: true };
+  }
+  return {
+    days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+    hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+    minutes: Math.floor((difference / 1000 / 60) % 60),
+    seconds: Math.floor((difference / 1000) % 60),
+    expired: false,
+  };
+};
+
+const FlipCell = ({ value, label }) => {
+  const formatted = String(value).padStart(2, '0');
+
+  return (
+    <div className="px-3 sm:px-5 py-3.5 sm:py-4 flex flex-col justify-between">
+      <span className="font-index text-[10px] font-semibold uppercase tracking-[0.18em] text-swiss-subtle">
+        {label}
+      </span>
+      <div className="relative h-9 sm:h-11 overflow-hidden mt-1">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={formatted}
+            initial={{ y: '100%', opacity: 0 }}
+            animate={{ y: '0%', opacity: 1 }}
+            exit={{ y: '-100%', opacity: 0 }}
+            transition={{ duration: 0.32, ease: SWISS_EASE }}
+            className="block font-poster font-black text-3xl sm:text-4xl tracking-[-0.04em] leading-none text-swiss-ink tabular-nums"
+          >
+            {formatted}
+          </motion.span>
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+};
+
+export const CountdownTimer = ({ targetDate = '2026-11-20T10:00:00', compact = false }) => {
+  const [timeLeft, setTimeLeft] = useState(() => computeTimeLeft(targetDate));
 
   useEffect(() => {
-    const calculateTime = () => {
-      const difference = +new Date(targetDate) - +new Date();
-      if (difference > 0) {
-        setTimeLeft({
-          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
-          hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
-          minutes: Math.floor((difference / 1000 / 60) % 60),
-          seconds: Math.floor((difference / 1000) % 60),
-        });
-      } else {
-        setTimeLeft({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-      }
-    };
-
-    calculateTime();
-    const interval = setInterval(calculateTime, 1000);
+    setTimeLeft(computeTimeLeft(targetDate));
+    const interval = setInterval(() => {
+      setTimeLeft(computeTimeLeft(targetDate));
+    }, 1000);
     return () => clearInterval(interval);
   }, [targetDate]);
+
+  if (timeLeft.expired) {
+    return (
+      <div className="w-full border border-swiss-ink bg-swiss-paper-light flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 sm:px-6 py-4">
+        <div className="flex items-center gap-3">
+          <span className="inline-block w-2.5 h-2.5 bg-swiss-cobalt shrink-0" />
+          <span className="font-index text-[11px] font-semibold uppercase tracking-[0.16em] text-swiss-ink">
+            2026 Edition · Nov 20–22 · Royal Crest Campus
+          </span>
+        </div>
+        <span className="font-index text-[10px] font-semibold uppercase tracking-[0.16em] text-swiss-cobalt">
+          Archive & Demo Registration Open
+        </span>
+      </div>
+    );
+  }
 
   const units = [
     { label: 'Days', value: timeLeft.days },
     { label: 'Hours', value: timeLeft.hours },
-    { label: 'Minutes', value: timeLeft.minutes },
-    { label: 'Seconds', value: timeLeft.seconds },
+    { label: 'Min', value: timeLeft.minutes },
+    { label: 'Sec', value: timeLeft.seconds },
   ];
 
   return (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-6 max-w-3xl mx-auto w-full px-4">
-      {units.map((unit, idx) => (
-        <div
-          key={idx}
-          className="relative group overflow-hidden rounded-2xl p-4 md:p-6 text-center bg-navy-850/80 border border-cobalt-500/20 backdrop-blur-xl shadow-glass transition-all duration-300 hover:border-cobalt-400/50 hover:shadow-glow-cobalt"
-        >
-          {/* Subtle top glow bar */}
-          <div className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-cobalt-400 to-transparent opacity-50 group-hover:opacity-100 transition-opacity"></div>
-          
-          <div className="text-3xl md:text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-cobalt-300 font-display tracking-tight">
-            {String(unit.value).padStart(2, '0')}
-          </div>
-          <div className="mt-1 text-xs md:text-sm font-semibold tracking-widest text-cobalt-400 uppercase">
-            {unit.label}
-          </div>
-        </div>
+    <div
+      className={`w-full border border-swiss-ink bg-swiss-paper-light grid grid-cols-4 divide-x divide-swiss-ink ${
+        compact ? '' : 'max-w-2xl'
+      }`}
+    >
+      {units.map((unit) => (
+        <FlipCell key={unit.label} value={unit.value} label={unit.label} />
       ))}
     </div>
   );

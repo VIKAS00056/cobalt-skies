@@ -1,24 +1,39 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { Gamepad2, RotateCcw } from 'lucide-react';
 import GameCard from '../components/games/GameCard';
 import GameFilters from '../components/games/GameFilters';
 import RegistrationModal from '../components/registration/RegistrationModal';
+import { MaskReveal, MarqueeStrip, SWISS_EASE } from '../components/motion/MotionPrimitives';
 import { gameService } from '../services/gameService';
-import { Gamepad2, Trophy, Flame, Frown, Sparkles } from 'lucide-react';
+
+const ARENA_TICKER = [
+  '240HZ ALIENWARE PC BAYS',
+  'DEDICATED LOCAL LAN',
+  'PS5 DUAL-OLED LOUNGE',
+  'BGMI 64-SQUAD WARZONE',
+  'LIVE CASTER DESK',
+  'DOUBLE ELIMINATION BRACKETS',
+];
 
 export const GamesPage = () => {
   const [searchParams] = useSearchParams();
-  const initialCategory = searchParams.get('category') || 'All';
+  const urlCategory = searchParams.get('category') || 'All';
 
   const [games, setGames] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState(initialCategory);
+  const [category, setCategory] = useState(urlCategory);
   const [sort, setSort] = useState('recent');
 
   const [selectedGame, setSelectedGame] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    setCategory(urlCategory);
+  }, [urlCategory]);
 
   useEffect(() => {
     const fetchGames = async () => {
@@ -39,7 +54,7 @@ export const GamesPage = () => {
       }
     };
 
-    const timer = setTimeout(fetchGames, 250);
+    const timer = setTimeout(fetchGames, 220);
     return () => clearTimeout(timer);
   }, [search, category, sort]);
 
@@ -48,82 +63,118 @@ export const GamesPage = () => {
     setIsModalOpen(true);
   };
 
+  const resetFilters = () => {
+    setSearch('');
+    setCategory('All');
+    setSort('recent');
+  };
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-8">
-      {/* Arcade / Esports Page Banner */}
-      <div className="relative rounded-3xl p-8 sm:p-12 overflow-hidden bg-gradient-to-r from-navy-950 via-navy-900 to-cobalt-950 border border-electric-cyan/30 shadow-2xl">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-electric-cyan/10 blur-[100px] pointer-events-none"></div>
+    <div className="relative bg-swiss-ink text-swiss-paper min-h-[88vh] overflow-x-clip">
+      <div aria-hidden="true" className="absolute inset-0 arena-grid pointer-events-none" />
 
-        <div className="relative z-10 max-w-2xl space-y-4">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-black/80 border border-electric-cyan/40 text-electric-cyan text-xs font-mono font-bold uppercase">
-            <Gamepad2 className="w-4 h-4" />
-            <span>Cobalt Skies Arcade & Esports Arena</span>
+      {/* Arena Poster Header */}
+      <section className="relative border-b border-swiss-paper/25">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+            <div className="lg:col-span-8">
+              <span className="swiss-kicker text-swiss-acid">
+                <Gamepad2 className="w-3.5 h-3.5" />
+                <span>02 / Cobalt Arcade & LAN Arena</span>
+              </span>
+              <h1 className="mt-3 font-poster font-black uppercase tracking-[-0.05em] leading-[0.88] text-5xl sm:text-7xl lg:text-[84px] text-swiss-paper">
+                <MaskReveal immediate>
+                  Arcade{' '}
+                  <span className="text-swiss-acid">&amp; LAN</span>
+                </MaskReveal>
+              </h1>
+            </div>
+
+            <div className="lg:col-span-4 space-y-4">
+              <p className="text-sm sm:text-base text-swiss-paper/70 leading-relaxed">
+                PC tactical shooters, mobile squad battle royales, PS5 console duels, and physical arena games. Check live slot fill meters before locking your team roster.
+              </p>
+              <div className="flex items-center justify-between pt-3 border-t border-swiss-paper/20 font-index text-[11px] uppercase tracking-[0.14em]">
+                <span className="text-swiss-acid font-bold tabular-nums">
+                  {loading ? 'Scanning...' : `${games.length} Active Brackets`}
+                </span>
+                <span className="text-swiss-paper/55">Tech Block + Hall B</span>
+              </div>
+            </div>
           </div>
-
-          <h1 className="text-4xl sm:text-6xl font-black text-white font-display uppercase tracking-tight">
-            Gaming Tournaments
-          </h1>
-
-          <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
-            Welcome to the dedicated competitive gaming arena. Lock into Valorant LAN brackets, BGMI Warzone battlefields, FIFA 25 console duels, and neon laser tag battles. High refresh rate rigs, live caster commentary, and massive cash prizes await.
-          </p>
         </div>
-      </div>
+      </section>
 
-      {/* Cyber Filters */}
-      <GameFilters
-        search={search}
-        setSearch={setSearch}
-        category={category}
-        setCategory={setCategory}
-        sort={sort}
-        setSort={setSort}
+      <MarqueeStrip
+        items={ARENA_TICKER}
+        className="bg-swiss-acid text-swiss-ink border-b border-swiss-ink"
+        separator="■"
       />
 
-      {/* Games Grid */}
-      {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {[...Array(6)].map((_, idx) => (
-            <div
-              key={idx}
-              className="rounded-2xl bg-navy-950/40 border border-electric-cyan/10 h-80 animate-pulse p-4 space-y-4"
-            >
-              <div className="w-full h-40 bg-navy-900 rounded-xl"></div>
-              <div className="w-2/3 h-5 bg-navy-900 rounded"></div>
-              <div className="w-full h-10 bg-navy-900 rounded"></div>
-            </div>
-          ))}
-        </div>
-      ) : games.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {games.map((game) => (
-            <GameCard
-              key={game._id}
-              game={game}
-              onRegisterClick={handleRegister}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="text-center py-16 p-8 rounded-3xl bg-navy-950/60 border border-electric-cyan/20 max-w-md mx-auto space-y-4">
-          <Frown className="w-12 h-12 text-slate-500 mx-auto" />
-          <h3 className="text-lg font-bold text-white">No tournaments matched</h3>
-          <p className="text-xs text-slate-400">
-            Try adjusting your search keywords or switching category filters.
-          </p>
-          <button
-            onClick={() => {
-              setSearch('');
-              setCategory('All');
-            }}
-            className="px-4 py-2 rounded-xl bg-electric-cyan text-black font-bold text-xs"
-          >
-            Reset Filters
-          </button>
-        </div>
-      )}
+      {/* Filters & Tournament Grid */}
+      <section className="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14 space-y-8">
+        <GameFilters
+          search={search}
+          setSearch={setSearch}
+          category={category}
+          setCategory={setCategory}
+          sort={sort}
+          setSort={setSort}
+        />
 
-      {/* Registration Modal */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[...Array(6)].map((_, idx) => (
+              <div
+                key={idx}
+                className="border border-swiss-paper/20 bg-swiss-ink-soft h-[360px] animate-pulse"
+              >
+                <div className="w-full aspect-[16/10] bg-black/60" />
+                <div className="p-5 space-y-3">
+                  <div className="h-5 w-3/4 bg-swiss-paper/10" />
+                  <div className="h-3 w-full bg-swiss-paper/10" />
+                  <div className="h-3 w-1/2 bg-swiss-paper/10" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : games.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {games.map((game, idx) => (
+              <motion.div
+                key={game._id}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.34,
+                  delay: Math.min(idx * 0.04, 0.28),
+                  ease: SWISS_EASE,
+                }}
+              >
+                <GameCard game={game} onRegisterClick={handleRegister} />
+              </motion.div>
+            ))}
+          </div>
+        ) : (
+          <div className="border border-swiss-paper/30 bg-swiss-ink-soft p-12 max-w-lg mx-auto text-center space-y-5 shadow-brutal-acid">
+            <p className="font-index text-[11px] uppercase tracking-[0.18em] text-swiss-acid font-semibold">
+              0 Brackets
+            </p>
+            <h3 className="font-poster font-black text-2xl uppercase tracking-[-0.03em] text-swiss-paper">
+              No matching tournaments
+            </h3>
+            <p className="text-sm text-swiss-paper/65">
+              Adjust your search keywords or switch back to All arena categories.
+            </p>
+            <button onClick={resetFilters} className="btn-acid">
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset Filters</span>
+            </button>
+          </div>
+        )}
+      </section>
+
+      {/* Registration Modal (preserved) */}
       {selectedGame && (
         <RegistrationModal
           item={selectedGame}

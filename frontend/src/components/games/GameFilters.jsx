@@ -1,5 +1,7 @@
 import React from 'react';
-import { Search, Gamepad2, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Search, X } from 'lucide-react';
+import { SWISS_EASE } from '../motion/MotionPrimitives';
 
 const GAME_CATEGORIES = [
   'All',
@@ -19,57 +21,79 @@ export const GameFilters = ({
   setSort,
 }) => {
   return (
-    <div className="space-y-4 mb-8">
-      {/* Top Search & Controls */}
-      <div className="flex flex-col md:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-electric-cyan" />
+    <div className="space-y-5">
+      {/* Sharp Arena Control Bar */}
+      <div className="grid grid-cols-1 md:grid-cols-12 border border-swiss-paper/30 bg-swiss-ink-soft divide-y md:divide-y-0 md:divide-x divide-swiss-paper/25">
+        <div className="relative md:col-span-8 flex items-center">
+          <Search className="w-4 h-4 text-swiss-acid ml-4 shrink-0" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search esports tournaments, platforms, or arenas..."
-            className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-navy-950 border border-electric-cyan/30 text-slate-100 text-sm placeholder-slate-400 focus:outline-none focus:border-electric-cyan focus:ring-1 focus:ring-electric-cyan font-mono text-xs transition-all"
+            placeholder="Search tournaments, platforms, or arenas..."
+            className="w-full px-3 py-3.5 bg-transparent font-index text-xs text-swiss-paper placeholder:text-swiss-paper/45 focus:outline-none"
           />
           {search && (
             <button
+              type="button"
               onClick={() => setSearch('')}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+              aria-label="Clear search"
+              className="mr-3 p-1 text-swiss-paper/55 hover:text-swiss-acid transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="md:col-span-4 flex items-center bg-swiss-ink-soft">
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="px-3.5 py-2.5 rounded-xl bg-navy-950 border border-electric-cyan/30 text-slate-200 text-xs font-mono focus:outline-none focus:border-electric-cyan"
+            aria-label="Sort tournaments"
+            className="w-full h-full px-4 py-3.5 bg-swiss-ink-soft font-index text-[11px] font-semibold uppercase tracking-[0.12em] text-swiss-paper focus:outline-none cursor-pointer"
           >
-            <option value="recent">Sort: Featured</option>
-            <option value="fee-low">Entry Fee: Low to High</option>
-            <option value="fee-high">Entry Fee: High to Low</option>
-            <option value="title">Game Title (A-Z)</option>
+            <option value="recent" className="bg-swiss-ink text-swiss-paper">
+              Sort: Featured
+            </option>
+            <option value="fee-low" className="bg-swiss-ink text-swiss-paper">
+              Entry Fee: Low → High
+            </option>
+            <option value="fee-high" className="bg-swiss-ink text-swiss-paper">
+              Entry Fee: High → Low
+            </option>
+            <option value="title" className="bg-swiss-ink text-swiss-paper">
+              Title (A → Z)
+            </option>
           </select>
         </div>
       </div>
 
-      {/* Arcade Category Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs font-mono">
-        {GAME_CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setCategory(cat)}
-            className={`whitespace-nowrap px-4 py-2 rounded-xl transition-all duration-200 uppercase tracking-wider ${
-              category === cat
-                ? 'bg-electric-cyan text-black font-bold shadow-glow-cyan border border-electric-cyan'
-                : 'bg-navy-950 text-slate-400 hover:text-slate-200 border border-electric-cyan/20'
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
+      {/* Category Bracket Tabs */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-swiss-paper/20">
+        {GAME_CATEGORIES.map((cat) => {
+          const active = category === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategory(cat)}
+              className={`relative whitespace-nowrap px-3.5 py-2 font-index text-[11px] font-bold uppercase tracking-[0.14em] border transition-colors ${
+                active
+                  ? 'border-swiss-acid text-swiss-ink'
+                  : 'border-swiss-paper/25 bg-swiss-ink text-swiss-paper/75 hover:border-swiss-paper hover:text-swiss-paper'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="game-category-pill"
+                  transition={{ duration: 0.25, ease: SWISS_EASE }}
+                  className="absolute inset-0 bg-swiss-acid"
+                />
+              )}
+              <span className="relative z-10">{cat}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

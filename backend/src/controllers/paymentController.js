@@ -59,6 +59,7 @@ export const createOrder = async (req, res, next) => {
       itemType,
       ...(itemType === 'Event' ? { event: itemId } : { game: itemId }),
       paymentStatus: 'PAID',
+      registrationStatus: { $ne: 'CANCELLED' },
     });
 
     if (existingRegistration) {
@@ -206,6 +207,36 @@ export const verifyPayment = async (req, res, next) => {
       return res.status(404).json({
         success: false,
         message: 'Payment order record not found',
+      });
+    }
+
+    // Ensure the authenticated user owns this registration & payment
+    if (
+      payment.user.toString() !== req.user._id.toString() ||
+      registration.user.toString() !== req.user._id.toString()
+    ) {
+      return res.status(403).json({
+        success: false,
+        message: 'Unauthorized: This payment does not belong to your account.',
+      });
+    }
+
+    // Idempotency guard: if already verified & paid, return success without double-incrementing counts
+    if (registration.paymentStatus === 'PAID' && payment.status === 'SUCCESS') {
+      return res.json({
+        success: true,
+        message: 'Payment already verified and registration confirmed.',
+        data: {
+          registrationId: registration.registrationId,
+          itemTitle: registration.itemTitle,
+          itemType: registration.itemType,
+          totalFee: registration.totalFee,
+          paymentStatus: registration.paymentStatus,
+          registrationStatus: registration.registrationStatus,
+          transactionId: payment.razorpayPaymentId || razorpay_payment_id,
+          qrCodeData: registration.qrCodeData,
+          date: registration.createdAt,
+        },
       });
     }
 

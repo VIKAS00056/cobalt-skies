@@ -1,31 +1,64 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  Sparkles,
-  ArrowRight,
-  Calendar,
-  MapPin,
-  Trophy,
-  Flame,
-  Gamepad2,
-  Users,
-  Music,
-  Code2,
-  Award,
-  Zap,
-  CheckCircle,
-  HelpCircle,
-  Mail,
-  Phone,
-} from 'lucide-react';
+import { motion } from 'framer-motion';
+import { ArrowRight, ArrowUpRight, Phone, Mail, MapPin, Gamepad2 } from 'lucide-react';
 import CountdownTimer from '../components/common/CountdownTimer';
 import EventCard from '../components/events/EventCard';
 import GameCard from '../components/games/GameCard';
 import RegistrationModal from '../components/registration/RegistrationModal';
+import {
+  MaskReveal,
+  RevealBlock,
+  DrawRule,
+  ParallaxFrame,
+  MarqueeStrip,
+  SWISS_EASE,
+} from '../components/motion/MotionPrimitives';
+import { useNotification } from '../context/NotificationContext';
 import { eventService } from '../services/eventService';
 import { gameService } from '../services/gameService';
 
+const TICKER_ITEMS = [
+  'NOV 20–22, 2026',
+  'ROYAL CREST CAMPUS',
+  '40+ COMPETITIONS',
+  '₹5,00,000+ PRIZE POOL',
+  '24H HACKATHON',
+  'BATTLE OF THE BANDS',
+  'VALORANT 240HZ LAN',
+  'ROBOWARS ARENA',
+  '10,000+ STUDENTS',
+];
+
+const SPONSORS = [
+  { name: 'NVIDIA', role: 'Compute Partner' },
+  { name: 'Razorpay', role: 'Payments' },
+  { name: 'Red Bull', role: 'Stage Energy' },
+  { name: 'GitHub Education', role: 'Hackathon' },
+  { name: 'Alienware', role: 'LAN Hardware' },
+  { name: 'Intel', role: 'Title Tech' },
+];
+
+const FORMAT_PILLARS = [
+  {
+    index: '01',
+    title: 'Direct Cash Payouts',
+    body: 'Every flagship track carries a verified prize pool with trophies and direct UPI/bank settlement after finals.',
+  },
+  {
+    index: '02',
+    title: 'Verified Credentials',
+    body: 'QR-backed participation and winner certificates issued by the university council for credit and portfolios.',
+  },
+  {
+    index: '03',
+    title: 'Jury & Industry Rooms',
+    body: 'Demo builds, sets, and decks in front of practicing engineers, musicians, designers, and startup leads.',
+  },
+];
+
 export const HomePage = () => {
+  const { showToast } = useNotification();
   const [featuredEvents, setFeaturedEvents] = useState([]);
   const [featuredGames, setFeaturedGames] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -34,6 +67,9 @@ export const HomePage = () => {
   const [selectedItem, setSelectedItem] = useState(null);
   const [selectedType, setSelectedType] = useState('Event');
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  // Contact form state
+  const [contactForm, setContactForm] = useState({ name: '', email: '', message: '' });
 
   useEffect(() => {
     const fetchHomeData = async () => {
@@ -65,344 +101,564 @@ export const HomePage = () => {
     setIsModalOpen(true);
   };
 
+  const handleContactSubmit = (e) => {
+    e.preventDefault();
+    if (!contactForm.name.trim() || !contactForm.email.trim() || !contactForm.message.trim()) {
+      showToast('Please fill in your name, email, and message before sending.', 'warning');
+      return;
+    }
+    showToast(
+      `Thanks, ${contactForm.name.trim()}. Our student desk has logged your inquiry.`,
+      'success'
+    );
+    setContactForm({ name: '', email: '', message: '' });
+  };
+
+  const leadEvent = featuredEvents[0];
+  const secondaryEvents = featuredEvents.slice(1, 4);
+
   return (
-    <div className="space-y-24 md:space-y-32 overflow-hidden">
-      {/* 1. HERO SECTION */}
-      <section className="relative min-h-[92vh] flex items-center justify-center pt-8 pb-16 px-4">
-        {/* Futuristic glowing ambient background */}
-        <div className="absolute inset-0 cyber-grid opacity-30 pointer-events-none"></div>
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-cobalt-600/20 blur-[130px] rounded-full pointer-events-none"></div>
-        <div className="absolute bottom-10 right-10 w-[450px] h-[350px] bg-electric-cyan/15 blur-[120px] rounded-full pointer-events-none"></div>
-
-        <div className="relative z-10 max-w-5xl mx-auto text-center space-y-8">
-          {/* Fest Badge */}
-          <div className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-navy-850/80 border border-cobalt-500/40 shadow-glow-cobalt backdrop-blur-md animate-in fade-in slide-in-from-top-4">
-            <span className="w-2 h-2 rounded-full bg-electric-cyan animate-ping"></span>
-            <span className="text-xs font-mono font-bold tracking-widest text-slate-200 uppercase">
-              National Techno-Cultural & Esports Fest
-            </span>
-          </div>
-
-          {/* Large Heading */}
-          <div className="space-y-3">
-            <h1 className="text-5xl sm:text-7xl md:text-8xl font-black font-display tracking-tight text-white uppercase">
-              COBALT{' '}
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-electric-cyan via-cobalt-400 to-cobalt-600 text-glow-cobalt">
-                SKIES
-              </span>
-            </h1>
-            <p className="text-lg sm:text-2xl font-light text-slate-300 font-display tracking-wide max-w-2xl mx-auto">
-              Ignite The Celestial Pulse • 2026 Edition
-            </p>
-          </div>
-
-          {/* Venue & Date Pill */}
-          <div className="flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm font-medium text-slate-300">
-            <div className="flex items-center space-x-2 bg-navy-850/70 border border-cobalt-500/30 px-4 py-2 rounded-xl backdrop-blur-md">
-              <Calendar className="w-4 h-4 text-electric-cyan" />
-              <span>November 20 - 22, 2026</span>
-            </div>
-            <div className="flex items-center space-x-2 bg-navy-850/70 border border-cobalt-500/30 px-4 py-2 rounded-xl backdrop-blur-md">
-              <MapPin className="w-4 h-4 text-cobalt-400" />
-              <span>Royal Crest Campus & Amphitheatre</span>
-            </div>
-            <div className="flex items-center space-x-2 bg-navy-850/70 border border-amber-500/30 px-4 py-2 rounded-xl backdrop-blur-md text-amber-300">
-              <Trophy className="w-4 h-4 text-amber-400" />
-              <span>₹5,00,000+ Prize Pool</span>
-            </div>
-          </div>
-
-          {/* Action CTAs */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-            <Link
-              to="/events"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm bg-gradient-to-r from-cobalt-600 to-cobalt-700 hover:from-cobalt-500 hover:to-cobalt-600 text-white shadow-glow-cobalt hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-0.5 flex items-center justify-center space-x-2"
-            >
-              <span>Explore 40+ Events</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <Link
-              to="/games"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-bold text-sm bg-navy-850 hover:bg-navy-800 text-slate-100 border border-electric-cyan/40 hover:border-electric-cyan shadow-glass transition-all duration-300 flex items-center justify-center space-x-2"
-            >
-              <Gamepad2 className="w-4 h-4 text-electric-cyan" />
-              <span>Enter Arcade (Games)</span>
-            </Link>
-            <Link
-              to="/signup"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-semibold text-sm text-slate-300 hover:text-white transition-colors"
-            >
-              Register Account
-            </Link>
-          </div>
-
-          {/* 2. COUNTDOWN TIMER */}
-          <div className="pt-8">
-            <p className="text-xs font-mono font-bold tracking-widest text-cobalt-400 uppercase mb-4">
-              Fest Countdown to Blastoff
-            </p>
-            <CountdownTimer targetDate="2026-11-20T10:00:00" />
-          </div>
-        </div>
-      </section>
-
-      {/* 3. ABOUT THE FEST */}
-      <section id="about" className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div className="space-y-6">
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-cobalt-950/80 border border-cobalt-500/30 text-electric-cyan text-xs font-mono uppercase">
-              <Flame className="w-3.5 h-3.5" />
-              <span>The Cobalt Phenomenon</span>
-            </div>
-
-            <h2 className="text-3xl sm:text-5xl font-black font-display text-white leading-tight">
-              Where Innovation Meets Pure Euphoria.
-            </h2>
-
-            <p className="text-slate-300 leading-relaxed text-sm sm:text-base">
-              <strong>COBALT SKIES</strong> is not just another college fest—it is an electric celebration of student creativity, technical mastery, and athletic prowess. Across 72 non-stop hours, collegiate champions from across India descend onto our state-of-the-art campus to compete, collaborate, and create memories of a lifetime.
-            </p>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-4">
-              <div className="p-4 rounded-2xl bg-navy-850 border border-cobalt-500/20">
-                <span className="text-2xl sm:text-3xl font-extrabold text-electric-cyan font-display">40+</span>
-                <p className="text-xs text-slate-400 mt-1">Fest Competitions</p>
-              </div>
-              <div className="p-4 rounded-2xl bg-navy-850 border border-cobalt-500/20">
-                <span className="text-2xl sm:text-3xl font-extrabold text-cobalt-400 font-display">15+</span>
-                <p className="text-xs text-slate-400 mt-1">Esports Tournaments</p>
-              </div>
-              <div className="p-4 rounded-2xl bg-navy-850 border border-cobalt-500/20">
-                <span className="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-display">₹5L+</span>
-                <p className="text-xs text-slate-400 mt-1">Prize Rewards</p>
-              </div>
-              <div className="p-4 rounded-2xl bg-navy-850 border border-cobalt-500/20">
-                <span className="text-2xl sm:text-3xl font-extrabold text-amber-400 font-display">10K+</span>
-                <p className="text-xs text-slate-400 mt-1">Footfall Expected</p>
-              </div>
-            </div>
-          </div>
-
-          {/* Interactive Artwork Grid */}
-          <div className="relative">
-            <div className="aspect-[4/3] rounded-3xl overflow-hidden border border-cobalt-500/30 shadow-2xl relative group">
-              <img
-                src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80"
-                alt="Cobalt Skies Grand Stage"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/30 to-transparent"></div>
-              <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-navy-900/80 backdrop-blur-md border border-cobalt-500/30">
-                <p className="text-xs font-mono text-electric-cyan uppercase">Star Celebrity Pro-Nites</p>
-                <h4 className="text-base font-bold text-white font-display mt-0.5">
-                  Live EDM & Bollywood Music Spectacles Under the Stars
-                </h4>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. FEATURED EVENTS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 space-y-4 md:space-y-0">
-          <div>
-            <span className="text-xs font-mono font-bold tracking-widest text-electric-cyan uppercase">
-              Curated Highlights
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white font-display mt-1">
-              Featured Fest Events
-            </h2>
-          </div>
-          <Link
-            to="/events"
-            className="inline-flex items-center space-x-2 text-sm font-semibold text-cobalt-400 hover:text-white transition-colors"
+    <div className="bg-swiss-paper text-swiss-ink overflow-x-clip">
+      {/* =================================================================
+          00 / HERO — SWISS NEO-BRUTALIST POSTER (No curtain, immediate hit)
+      ================================================================= */}
+      <section className="relative border-b border-swiss-ink">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+          {/* Top Metadata Index Strip */}
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: SWISS_EASE }}
+            className="flex flex-wrap items-center justify-between gap-3 py-4 border-b border-swiss-ink/20 font-index text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.18em]"
           >
-            <span>View All 40+ Events</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
+            <div className="flex items-center gap-3">
+              <span className="inline-block w-2 h-2 bg-swiss-cobalt" />
+              <span className="text-swiss-ink">National Techno-Cultural & LAN Festival</span>
+            </div>
+            <div className="flex items-center gap-5 text-swiss-muted">
+              <span>Nov 20–22, 2026</span>
+              <span className="hidden sm:inline">·</span>
+              <span className="hidden sm:inline">Royal Crest Campus</span>
+              <span className="text-swiss-cobalt font-bold">₹5L+ Pool</span>
+            </div>
+          </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {featuredEvents.map((event) => (
-            <EventCard
-              key={event._id}
-              event={event}
-              onRegisterClick={(evt) => handleOpenRegistration(evt, 'Event')}
-            />
-          ))}
+          {/* Monumental Poster Masthead + Editorial Stage Photo */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-0 pt-8 sm:pt-10 lg:pt-12 pb-10 lg:pb-14">
+            {/* Left Type Column */}
+            <div className="lg:col-span-7 lg:pr-10 flex flex-col justify-between gap-8">
+              <div>
+                <h1 className="font-poster font-black uppercase tracking-[-0.055em] leading-[0.86] text-[15vw] sm:text-[11vw] lg:text-[112px] xl:text-[128px] text-swiss-ink">
+                  <MaskReveal immediate delay={0.05}>
+                    Cobalt
+                  </MaskReveal>
+                  <MaskReveal immediate delay={0.14} className="text-swiss-cobalt">
+                    Skies
+                    <span className="font-editorial italic font-normal text-swiss-ink tracking-[-0.01em] text-[0.58em] ml-3 sm:ml-4 align-baseline">
+                      ’26
+                    </span>
+                  </MaskReveal>
+                </h1>
+
+                <motion.p
+                  initial={{ opacity: 0, y: 14 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: 0.28, ease: SWISS_EASE }}
+                  className="mt-6 sm:mt-8 max-w-xl text-base sm:text-lg text-swiss-muted leading-relaxed font-ui"
+                >
+                  Three days of build sprints, combat robotics, live bands, runway theatre, and high-refresh LAN tournaments—produced entirely by students for over 10,000 delegates across India.
+                </motion.p>
+              </div>
+
+              {/* Action Row */}
+              <motion.div
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.36, ease: SWISS_EASE }}
+                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+              >
+                <Link to="/events" className="btn-cobalt">
+                  <span>Browse Programme</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link to="/games" className="btn-ink">
+                  <Gamepad2 className="w-4 h-4 text-swiss-acid" />
+                  <span>Enter Arcade</span>
+                </Link>
+                <Link
+                  to="/signup"
+                  className="inline-flex items-center justify-center gap-1 px-4 py-4 font-index text-[11px] font-semibold uppercase tracking-[0.14em] text-swiss-ink hover:text-swiss-cobalt underline underline-offset-4 transition-colors"
+                >
+                  <span>Create Account</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              </motion.div>
+            </div>
+
+            {/* Right Photographic Poster Column */}
+            <motion.div
+              initial={{ opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' }}
+              animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
+              transition={{ duration: 0.85, delay: 0.16, ease: SWISS_EASE }}
+              className="lg:col-span-5 flex flex-col border border-swiss-ink bg-swiss-ink shadow-brutal-cobalt-lg"
+            >
+              <ParallaxFrame offset={24} className="aspect-[4/3] lg:aspect-auto lg:flex-1 lg:min-h-[340px]">
+                <img
+                  src="https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1200&q=85"
+                  alt="Cobalt Skies main open-air festival stage at night"
+                  className="w-full h-full object-cover"
+                />
+              </ParallaxFrame>
+              <div className="bg-swiss-ink text-swiss-paper px-4 py-3 flex items-center justify-between gap-4 border-t border-swiss-paper/15 font-index text-[10px] uppercase tracking-[0.16em]">
+                <span className="text-swiss-acid">Fig. 01 — Main Amphitheatre</span>
+                <span className="text-swiss-paper/65">5,000+ Cap</span>
+              </div>
+            </motion.div>
+          </div>
+
+          {/* Bottom Integrated Countdown Strip */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.44, ease: SWISS_EASE }}
+            className="pb-10 lg:pb-12 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center"
+          >
+            <div className="lg:col-span-8">
+              <CountdownTimer targetDate="2026-11-20T10:00:00" />
+            </div>
+            <div className="lg:col-span-4 flex items-center lg:justify-end gap-3 font-index text-[11px] uppercase tracking-[0.14em] text-swiss-muted">
+              <MapPin className="w-4 h-4 text-swiss-cobalt shrink-0" />
+              <span>University Blvd · Tech City 560100</span>
+            </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* 5. FEATURED GAMES */}
-      <section className="relative py-16 bg-gradient-to-b from-transparent via-navy-950/70 to-transparent border-y border-cobalt-500/15">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 space-y-4 md:space-y-0">
+      {/* FULL-BLEED COBALT MARQUEE */}
+      <MarqueeStrip items={TICKER_ITEMS} />
+
+      {/* =================================================================
+          01 / ABOUT — ASYMMETRIC SWISS EDITORIAL SPREAD
+      ================================================================= */}
+      <section id="about" className="border-b border-swiss-ink bg-swiss-paper">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+            {/* Section Index */}
+            <div className="lg:col-span-2">
+              <span className="swiss-kicker text-swiss-cobalt">01 / Overview</span>
+              <DrawRule className="bg-swiss-cobalt mt-3 max-w-[72px]" />
+            </div>
+
+            {/* Copy */}
+            <RevealBlock className="lg:col-span-5 space-y-6">
+              <h2 className="font-poster font-black uppercase tracking-[-0.04em] leading-[0.95] text-4xl sm:text-5xl text-swiss-ink">
+                Built loud.{' '}
+                <span className="font-editorial italic font-normal text-swiss-cobalt lowercase tracking-[-0.01em] text-[1.1em]">
+                  run sharp.
+                </span>
+              </h2>
+
+              <p className="text-sm sm:text-base text-swiss-muted leading-relaxed">
+                For nine editions, Cobalt Skies has brought engineering crews, indie bands, designers, and competitive gamers onto the same campus for 72 uninterrupted hours. No filler panels—just packed arenas, fair brackets, and stage production that hits hard after sundown.
+              </p>
+
+              <p className="text-sm sm:text-base text-swiss-muted leading-relaxed">
+                Every registration runs online with instant digital passes, QR verification at the gate, and transparent prize disbursements handled straight through the student council desk.
+              </p>
+
+              <div className="pt-2">
+                <a
+                  href="#contact"
+                  className="inline-flex items-center gap-2 font-index text-xs font-bold uppercase tracking-[0.14em] text-swiss-ink border-b-2 border-swiss-cobalt pb-1 hover:text-swiss-cobalt transition-colors"
+                >
+                  <span>Outstation & Accommodation Desk</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </a>
+              </div>
+            </RevealBlock>
+
+            {/* Staggered Photo Frame */}
+            <RevealBlock delay={0.12} className="lg:col-span-5">
+              <div className="border border-swiss-ink bg-swiss-paper-light">
+                <ParallaxFrame offset={20} className="aspect-[4/3]">
+                  <img
+                    src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=85"
+                    alt="Live concert lights and crowd at Cobalt Skies"
+                    className="w-full h-full object-cover"
+                    loading="lazy"
+                  />
+                </ParallaxFrame>
+                <div className="p-4 border-t border-swiss-ink flex items-center justify-between gap-4">
+                  <div>
+                    <p className="font-index text-[10px] uppercase tracking-[0.16em] text-swiss-cobalt font-semibold">
+                      Pro-Nites · Main Ground
+                    </p>
+                    <p className="font-poster font-bold text-sm uppercase tracking-tight text-swiss-ink mt-0.5">
+                      Live Bands, DJs & Closing Headliner
+                    </p>
+                  </div>
+                  <span className="font-index text-[11px] font-bold text-swiss-subtle">
+                    02/03
+                  </span>
+                </div>
+              </div>
+            </RevealBlock>
+          </div>
+
+          {/* Sharp Ruled 4-Column Statistics Ledger */}
+          <RevealBlock delay={0.15} className="mt-14 sm:mt-16 border-y border-swiss-ink grid grid-cols-2 lg:grid-cols-4 divide-x divide-y lg:divide-y-0 divide-swiss-ink">
+            {[
+              { value: '40+', label: 'Stage & Tech Events' },
+              { value: '15+', label: 'LAN & Arcade Brackets' },
+              { value: '₹5L+', label: 'Verified Prize Pool' },
+              { value: '10K+', label: 'Expected Footfall' },
+            ].map((stat) => (
+              <div key={stat.label} className="px-5 sm:px-7 py-6 sm:py-8">
+                <p className="font-poster font-black text-4xl sm:text-5xl tracking-[-0.04em] text-swiss-cobalt leading-none">
+                  {stat.value}
+                </p>
+                <p className="mt-2 font-index text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.16em] text-swiss-ink">
+                  {stat.label}
+                </p>
+              </div>
+            ))}
+          </RevealBlock>
+        </div>
+      </section>
+
+      {/* =================================================================
+          02 / FEATURED EVENTS — EDITORIAL POSTER PROGRAMME
+      ================================================================= */}
+      <section className="border-b border-swiss-ink bg-swiss-paper-2">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-24">
+          {/* Header Row */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 border-b border-swiss-ink">
             <div>
-              <span className="text-xs font-mono font-bold tracking-widest text-electric-cyan uppercase flex items-center space-x-1.5">
-                <Gamepad2 className="w-4 h-4" />
-                <span>Cobalt Arcade & Esports Coliseum</span>
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white font-display mt-1">
-                Featured Gaming Tournaments
+              <span className="swiss-kicker text-swiss-cobalt">02 / Programme</span>
+              <h2 className="mt-2 font-poster font-black uppercase tracking-[-0.04em] leading-[0.95] text-4xl sm:text-6xl text-swiss-ink">
+                <MaskReveal>Featured Events</MaskReveal>
               </h2>
             </div>
+
             <Link
-              to="/games"
-              className="inline-flex items-center space-x-2 text-sm font-semibold text-electric-cyan hover:text-white transition-colors"
+              to="/events"
+              className="btn-paper-outline self-start md:self-auto py-3 px-5"
             >
-              <span>Explore All Games & Brackets</span>
+              <span>Full Schedule</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {featuredGames.map((game) => (
-              <GameCard
-                key={game._id}
-                game={game}
-                onRegisterClick={(gm) => handleOpenRegistration(gm, 'Game')}
-              />
+          {/* Spotlight + Asymmetric Grid */}
+          {loading ? (
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-80 border border-swiss-ink/30 bg-swiss-paper animate-pulse"
+                />
+              ))}
+            </div>
+          ) : featuredEvents.length > 0 ? (
+            <div className="mt-10 space-y-6">
+              {leadEvent && (
+                <RevealBlock>
+                  <EventCard
+                    event={leadEvent}
+                    featured
+                    onRegisterClick={(evt) => handleOpenRegistration(evt, 'Event')}
+                  />
+                </RevealBlock>
+              )}
+
+              {secondaryEvents.length > 0 && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  {secondaryEvents.map((event, idx) => (
+                    <RevealBlock key={event._id} delay={idx * 0.07}>
+                      <EventCard
+                        event={event}
+                        onRegisterClick={(evt) => handleOpenRegistration(evt, 'Event')}
+                      />
+                    </RevealBlock>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="mt-10 border border-swiss-ink bg-swiss-paper-light p-10 text-center">
+              <p className="font-index text-xs uppercase tracking-[0.16em] text-swiss-muted">
+                Programme entries are loading from the festival server.
+              </p>
+              <Link to="/events" className="btn-cobalt mt-5">
+                Open Events Directory
+              </Link>
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* =================================================================
+          03 / ARCADE & LAN — CARBON INK TAKEOVER (Distinct Personality)
+      ================================================================= */}
+      <section className="relative bg-swiss-ink text-swiss-paper border-b border-swiss-ink overflow-hidden">
+        <div aria-hidden="true" className="absolute inset-0 arena-grid pointer-events-none" />
+
+        <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-24">
+          {/* Header Row */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pb-8 border-b border-swiss-paper/25 items-end">
+            <div className="lg:col-span-8">
+              <span className="swiss-kicker text-swiss-acid">
+                <Gamepad2 className="w-3.5 h-3.5" />
+                <span>03 / Cobalt Arcade & LAN</span>
+              </span>
+              <h2 className="mt-2 font-poster font-black uppercase tracking-[-0.04em] leading-[0.94] text-4xl sm:text-6xl text-swiss-paper">
+                <MaskReveal>
+                  Brackets &{' '}
+                  <span className="text-swiss-acid">Arenas</span>
+                </MaskReveal>
+              </h2>
+            </div>
+
+            <div className="lg:col-span-4 lg:text-right flex flex-col lg:items-end gap-4">
+              <p className="text-sm text-swiss-paper/70 max-w-xs lg:text-right leading-relaxed">
+                Dedicated 240Hz PC bays, PS5 dual-OLED lounges, and mobile squad halls. Zero lag, live casters.
+              </p>
+              <Link to="/games" className="btn-acid self-start lg:self-end">
+                <span>All Tournaments</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Games Grid */}
+          {loading ? (
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[0, 1, 2].map((i) => (
+                <div
+                  key={i}
+                  className="h-80 border border-swiss-paper/20 bg-swiss-ink-soft animate-pulse"
+                />
+              ))}
+            </div>
+          ) : featuredGames.length > 0 ? (
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
+              {featuredGames.map((game, idx) => (
+                <RevealBlock key={game._id} delay={idx * 0.08}>
+                  <GameCard
+                    game={game}
+                    onRegisterClick={(gm) => handleOpenRegistration(gm, 'Game')}
+                  />
+                </RevealBlock>
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10 border border-swiss-paper/25 p-10 text-center">
+              <p className="font-index text-xs uppercase tracking-[0.16em] text-swiss-paper/65">
+                Tournament brackets are available in the Arcade directory.
+              </p>
+              <Link to="/games" className="btn-acid mt-5">
+                Enter Arcade
+              </Link>
+            </div>
+          )}
+
+          {/* Arena Spec Strip */}
+          <div className="mt-12 pt-6 border-t border-swiss-paper/20 grid grid-cols-2 sm:grid-cols-4 gap-4 font-index text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-swiss-paper/65">
+            <div>
+              <span className="block text-swiss-acid font-bold">240 Hz</span>
+              <span>PC Tournament Stations</span>
+            </div>
+            <div>
+              <span className="block text-swiss-acid font-bold">PS5 · OLED</span>
+              <span>Console Duel Lounges</span>
+            </div>
+            <div>
+              <span className="block text-swiss-acid font-bold">LAN Hosted</span>
+              <span>Low-Latency Local Server</span>
+            </div>
+            <div>
+              <span className="block text-swiss-acid font-bold">Live Stream</span>
+              <span>Caster Desk Coverage</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =================================================================
+          04 / FORMAT & REWARDS — CLEAN SWISS RULED INDEX
+      ================================================================= */}
+      <section className="border-b border-swiss-ink bg-swiss-paper">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-24">
+          <div className="mb-10">
+            <span className="swiss-kicker text-swiss-cobalt">04 / Format & Credentials</span>
+            <h2 className="mt-2 font-poster font-black uppercase tracking-[-0.04em] text-3xl sm:text-5xl text-swiss-ink">
+              Why Teams Travel Here
+            </h2>
+          </div>
+
+          <div className="border-y border-swiss-ink grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-swiss-ink">
+            {FORMAT_PILLARS.map((pillar, idx) => (
+              <RevealBlock key={pillar.index} delay={idx * 0.08} className="py-8 md:py-10 md:px-8 first:md:pl-0 last:md:pr-0">
+                <span className="font-poster font-black text-5xl text-swiss-cobalt/90 leading-none block">
+                  {pillar.index}
+                </span>
+                <h3 className="mt-5 font-poster font-extrabold text-xl uppercase tracking-[-0.02em] text-swiss-ink">
+                  {pillar.title}
+                </h3>
+                <p className="mt-3 text-sm text-swiss-muted leading-relaxed max-w-xs">
+                  {pillar.body}
+                </p>
+              </RevealBlock>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 6. WHY PARTICIPATE */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <span className="text-xs font-mono font-bold tracking-widest text-electric-cyan uppercase">
-            Value Proposition
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white font-display mt-1">
-            Why Compete at Cobalt Skies?
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div className="p-6 rounded-2xl bg-navy-850/80 border border-cobalt-500/20 space-y-3 hover:border-cobalt-400/50 transition-colors">
-            <div className="w-12 h-12 rounded-xl bg-cobalt-600/30 border border-cobalt-500/40 flex items-center justify-center text-electric-cyan">
-              <Trophy className="w-6 h-6" />
-            </div>
-            <h3 className="text-lg font-bold text-white font-display">Substantial Cash & Trophies</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Every tournament offers verified cash prizes, custom engraved trophies, and direct bank/UPI disbursements to victorious teams.
-            </p>
+      {/* =================================================================
+          05 / PARTNERS — ARCHITECTURAL TYPOGRAPHIC LEDGER
+      ================================================================= */}
+      <section className="border-b border-swiss-ink bg-swiss-paper-2">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-14 sm:py-16">
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-8">
+            <span className="swiss-kicker text-swiss-cobalt">05 / Partners</span>
+            <span className="font-index text-[11px] uppercase tracking-[0.14em] text-swiss-muted">
+              Backing the 2026 Edition
+            </span>
           </div>
 
-          <div className="p-6 rounded-2xl bg-navy-850/80 border border-cobalt-500/20 space-y-3 hover:border-cobalt-400/50 transition-colors">
-            <div className="w-12 h-12 rounded-xl bg-cobalt-600/30 border border-cobalt-500/40 flex items-center justify-center text-electric-cyan">
-              <Award className="w-6 h-6" />
-            </div>
-            <h3 className="text-lg font-bold text-white font-display">National Prestige & CV Credentials</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Official certificates validated by university leadership, backed with digital QR verification acceptable for university credits and job portfolios.
-            </p>
-          </div>
-
-          <div className="p-6 rounded-2xl bg-navy-850/80 border border-cobalt-500/20 space-y-3 hover:border-cobalt-400/50 transition-colors">
-            <div className="w-12 h-12 rounded-xl bg-cobalt-600/30 border border-cobalt-500/40 flex items-center justify-center text-electric-cyan">
-              <Users className="w-6 h-6" />
-            </div>
-            <h3 className="text-lg font-bold text-white font-display">Unrivaled Networking</h3>
-            <p className="text-xs text-slate-400 leading-relaxed">
-              Interact with startup founders, VC judges, music directors, and tech leads hiring student interns directly from the competitions.
-            </p>
+          <div className="border border-swiss-ink bg-swiss-paper-light grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 divide-x divide-y lg:divide-y-0 divide-swiss-ink">
+            {SPONSORS.map((sponsor) => (
+              <div
+                key={sponsor.name}
+                className="px-4 py-7 flex flex-col items-center justify-center text-center group hover:bg-swiss-cobalt transition-colors"
+              >
+                <span className="font-poster font-black text-base uppercase tracking-[-0.02em] text-swiss-ink group-hover:text-swiss-paper transition-colors">
+                  {sponsor.name}
+                </span>
+                <span className="mt-1 font-index text-[9px] uppercase tracking-[0.16em] text-swiss-subtle group-hover:text-swiss-paper/80 transition-colors">
+                  {sponsor.role}
+                </span>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 7. SPONSORS & PARTNERS */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-xl mx-auto mb-8">
-          <span className="text-xs font-mono font-bold tracking-widest text-slate-400 uppercase">
-            Powered By Industry Leaders
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-display mt-1">
-            Festival Sponsors & Partners
-          </h2>
-        </div>
+      {/* =================================================================
+          06 / CONTACT & HELPLINE DESK
+      ================================================================= */}
+      <section id="contact" className="bg-swiss-paper">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-16 sm:py-24">
+          <RevealBlock className="border border-swiss-ink grid grid-cols-1 lg:grid-cols-12 shadow-brutal-ink-lg">
+            {/* Left Cobalt Info Panel */}
+            <div className="lg:col-span-5 bg-swiss-cobalt text-swiss-paper p-7 sm:p-10 lg:p-12 flex flex-col justify-between gap-10 border-b lg:border-b-0 lg:border-r border-swiss-ink">
+              <div>
+                <span className="swiss-kicker text-swiss-acid">06 / Help Desk</span>
+                <h2 className="mt-3 font-poster font-black uppercase tracking-[-0.04em] leading-[0.95] text-3xl sm:text-4xl">
+                  Questions on rules, stays or passes?
+                </h2>
+                <p className="mt-4 text-sm text-swiss-paper/85 leading-relaxed">
+                  Our student convenors handle team roster edits, outstation hostel bookings, and payment confirmations directly.
+                </p>
+              </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-4 items-center opacity-80 hover:opacity-100 transition-opacity">
-          {[
-            'NVIDIA GeForce',
-            'Razorpay Payments',
-            'Red Bull Energy',
-            'GitHub Education',
-            'Alienware Gaming',
-            'Intel Core Ultra',
-          ].map((sponsor, idx) => (
-            <div
-              key={idx}
-              className="p-4 rounded-xl bg-navy-850/50 border border-cobalt-500/15 text-center text-xs font-bold text-slate-300 font-mono tracking-wider hover:border-cobalt-400/40 transition-colors"
-            >
-              {sponsor}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 8. CONTACT & HELPLINE */}
-      <section id="contact" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
-        <div className="p-8 sm:p-12 rounded-3xl bg-navy-850 border border-cobalt-500/30 shadow-2xl relative overflow-hidden">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
-            <div className="space-y-4">
-              <span className="text-xs font-mono font-bold tracking-widest text-electric-cyan uppercase">
-                Got Questions?
-              </span>
-              <h2 className="text-3xl font-black text-white font-display">
-                Need Help with Registrations?
-              </h2>
-              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                Our student core committee and faculty convenors are available 24/7 to assist with outstation accommodation, event rules, and payment receipts.
-              </p>
-
-              <div className="space-y-2 pt-2 text-xs text-slate-300">
-                <div className="flex items-center space-x-2">
-                  <Phone className="w-4 h-4 text-cobalt-400" />
-                  <span>General Queries: +91 98765 43210</span>
+              <div className="space-y-4 font-index text-xs tracking-[0.06em] border-t border-swiss-paper/25 pt-6">
+                <div className="flex items-center gap-3">
+                  <Phone className="w-4 h-4 text-swiss-acid shrink-0" />
+                  <span>General Desk — +91 98765 43210</span>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Phone className="w-4 h-4 text-cobalt-400" />
-                  <span>Esports Desk: +91 98765 43211</span>
+                <div className="flex items-center gap-3">
+                  <Phone className="w-4 h-4 text-swiss-acid shrink-0" />
+                  <span>Esports Desk — +91 98765 43211</span>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <Mail className="w-4 h-4 text-cobalt-400" />
+                <div className="flex items-center gap-3">
+                  <Mail className="w-4 h-4 text-swiss-acid shrink-0" />
                   <span>support@cobaltskies.com</span>
                 </div>
               </div>
             </div>
 
-            <div className="p-6 rounded-2xl bg-navy-900 border border-cobalt-500/20 space-y-4">
-              <h4 className="text-sm font-bold text-white font-display">Drop Us a Quick Message</h4>
-              <input
-                type="text"
-                placeholder="Your Full Name"
-                className="w-full px-3 py-2 rounded-xl bg-navy-950 border border-cobalt-500/25 text-white text-xs focus:outline-none focus:border-electric-cyan"
-              />
-              <input
-                type="email"
-                placeholder="College Email Address"
-                className="w-full px-3 py-2 rounded-xl bg-navy-950 border border-cobalt-500/25 text-white text-xs focus:outline-none focus:border-electric-cyan"
-              />
-              <textarea
-                rows="3"
-                placeholder="Describe your inquiry or accommodation request..."
-                className="w-full px-3 py-2 rounded-xl bg-navy-950 border border-cobalt-500/25 text-white text-xs focus:outline-none focus:border-electric-cyan"
-              ></textarea>
-              <button
-                type="button"
-                onClick={() => alert('Thank you! Our student coordinator will reach out to you shortly.')}
-                className="w-full py-2.5 rounded-xl font-bold text-xs bg-cobalt-600 hover:bg-cobalt-500 text-white shadow-glow-cobalt transition-colors"
-              >
-                Send Message
-              </button>
-            </div>
-          </div>
+            {/* Right Paper Form */}
+            <form
+              onSubmit={handleContactSubmit}
+              className="lg:col-span-7 bg-swiss-paper-light p-7 sm:p-10 lg:p-12 space-y-5"
+            >
+              <div className="flex items-baseline justify-between border-b border-swiss-ink/20 pb-3">
+                <h3 className="font-poster font-extrabold text-xl uppercase tracking-[-0.02em] text-swiss-ink">
+                  Send a Note
+                </h3>
+                <span className="font-index text-[10px] uppercase tracking-[0.16em] text-swiss-subtle">
+                  Avg reply &lt; 4h
+                </span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="desk-name"
+                    className="block font-index text-[10px] font-semibold uppercase tracking-[0.16em] text-swiss-ink mb-2"
+                  >
+                    Full Name
+                  </label>
+                  <input
+                    id="desk-name"
+                    type="text"
+                    value={contactForm.name}
+                    onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
+                    placeholder="Aarav Sharma"
+                    className="swiss-input"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="desk-email"
+                    className="block font-index text-[10px] font-semibold uppercase tracking-[0.16em] text-swiss-ink mb-2"
+                  >
+                    College Email
+                  </label>
+                  <input
+                    id="desk-email"
+                    type="email"
+                    value={contactForm.email}
+                    onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
+                    placeholder="you@college.edu"
+                    className="swiss-input"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="desk-message"
+                  className="block font-index text-[10px] font-semibold uppercase tracking-[0.16em] text-swiss-ink mb-2"
+                >
+                  Inquiry
+                </label>
+                <textarea
+                  id="desk-message"
+                  rows="4"
+                  value={contactForm.message}
+                  onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
+                  placeholder="Accommodation request, event rules, or registration help..."
+                  className="swiss-input resize-none"
+                />
+              </div>
+
+              <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <span className="font-index text-[10px] uppercase tracking-[0.14em] text-swiss-subtle">
+                  Logged directly to Student Council
+                </span>
+                <button type="submit" className="btn-ink">
+                  <span>Send Message</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+            </form>
+          </RevealBlock>
         </div>
       </section>
 
-      {/* Universal Registration Modal */}
+      {/* Universal Registration Modal (preserved 100%) */}
       {selectedItem && (
         <RegistrationModal
           item={selectedItem}

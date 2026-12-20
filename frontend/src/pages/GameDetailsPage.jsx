@@ -1,22 +1,21 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { gameService } from '../services/gameService';
-import RegistrationModal from '../components/registration/RegistrationModal';
+import { motion } from 'framer-motion';
 import {
   Gamepad2,
   Monitor,
   Users,
-  Trophy,
   Calendar,
-  Clock,
   MapPin,
   ArrowLeft,
+  ArrowUpRight,
   Share2,
-  Sparkles,
   Phone,
-  ShieldCheck,
 } from 'lucide-react';
+import { gameService } from '../services/gameService';
+import RegistrationModal from '../components/registration/RegistrationModal';
 import { useNotification } from '../context/NotificationContext';
+import { MaskReveal, RevealBlock, SWISS_EASE } from '../components/motion/MotionPrimitives';
 
 export const GameDetailsPage = () => {
   const { identifier } = useParams();
@@ -53,223 +52,311 @@ export const GameDetailsPage = () => {
       });
     } else {
       navigator.clipboard.writeText(window.location.href);
-      showToast('Tournament link copied to clipboard!', 'success');
+      showToast('Tournament link copied to clipboard.', 'success');
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-electric-cyan/30 border-t-electric-cyan rounded-full animate-spin"></div>
+      <div className="min-h-[70vh] bg-swiss-ink flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-swiss-paper/25 border-t-swiss-acid animate-spin" />
+          <span className="font-index text-[10px] uppercase tracking-[0.2em] text-swiss-paper/60">
+            Loading Bracket Sheet
+          </span>
+        </div>
       </div>
     );
   }
 
   if (!game) return null;
 
+  const maxSlots = Number(game.maxSlots) || 0;
+  const filledSlots = Number(game.currentSlotsFilled) || 0;
+  const fillPercent = maxSlots > 0 ? Math.min(100, Math.round((filledSlots / maxSlots) * 100)) : 0;
+
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-      {/* Back button */}
-      <div>
-        <Link
-          to="/games"
-          className="inline-flex items-center space-x-2 text-xs font-mono font-bold text-slate-400 hover:text-electric-cyan transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Arcade Coliseum</span>
-        </Link>
-      </div>
+    <div className="relative bg-swiss-ink text-swiss-paper min-h-[88vh] overflow-x-clip">
+      <div aria-hidden="true" className="absolute inset-0 arena-grid pointer-events-none" />
 
-      {/* Cyber Hero Banner */}
-      <div className="relative rounded-3xl overflow-hidden aspect-[21/9] min-h-[300px] border border-electric-cyan/40 shadow-2xl">
-        <img
-          src={game.posterUrl}
-          alt={game.title}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-transparent"></div>
-
-        <div className="absolute top-4 right-4 flex items-center space-x-2">
-          <button
-            onClick={handleShare}
-            className="p-2.5 rounded-xl bg-black/80 border border-electric-cyan/40 text-slate-300 hover:text-white backdrop-blur-md transition-colors"
-            title="Share Tournament"
+      {/* Top Utility Bar */}
+      <div className="relative border-b border-swiss-paper/20 bg-swiss-ink-soft">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-3.5 flex items-center justify-between gap-4">
+          <Link
+            to="/games"
+            className="inline-flex items-center gap-2 font-index text-[11px] font-semibold uppercase tracking-[0.14em] text-swiss-paper/80 hover:text-swiss-acid transition-colors"
           >
-            <Share2 className="w-4 h-4" />
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Arcade</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleShare}
+            className="inline-flex items-center gap-2 px-3 py-1.5 border border-swiss-paper/30 font-index text-[10px] font-bold uppercase tracking-[0.14em] hover:bg-swiss-acid hover:text-swiss-ink hover:border-swiss-acid transition-colors"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span>Share</span>
           </button>
         </div>
-
-        <div className="absolute bottom-6 left-6 right-6">
-          <div className="flex flex-wrap gap-2 mb-2 font-mono">
-            <span className="px-3 py-1 rounded-lg text-xs font-bold bg-black/90 text-electric-cyan border border-electric-cyan/50 flex items-center space-x-1">
-              <Gamepad2 className="w-3.5 h-3.5" />
-              <span>{game.category}</span>
-            </span>
-            <span className="px-3 py-1 rounded-lg text-xs font-bold bg-black/90 text-white border border-electric-cyan/50">
-              Entry Fee: ₹{game.fee}
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white font-display uppercase tracking-wider">
-            {game.title}
-          </h1>
-        </div>
       </div>
 
-      {/* Spec Matrix */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-5 rounded-2xl bg-navy-950 border border-electric-cyan/30 shadow-glass">
-        <div className="space-y-1">
-          <span className="text-[11px] text-electric-cyan font-mono flex items-center space-x-1">
-            <Monitor className="w-3.5 h-3.5" />
-            <span>PLATFORM</span>
-          </span>
-          <p className="text-xs sm:text-sm font-bold text-white font-mono truncate">{game.platform}</p>
-        </div>
+      {/* Arena Split Poster Header */}
+      <section className="relative border-b border-swiss-paper/25">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 lg:py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+            <div className="lg:col-span-7 flex flex-col justify-between gap-6">
+              <div>
+                <div className="flex flex-wrap items-center gap-2 mb-5">
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-swiss-acid text-swiss-ink font-index text-[10px] font-bold uppercase tracking-[0.18em]">
+                    <Gamepad2 className="w-3 h-3" />
+                    <span>{game.category}</span>
+                  </span>
+                  <span className="px-2.5 py-1 border border-swiss-paper/30 font-index text-[10px] font-bold uppercase tracking-[0.18em] text-swiss-paper">
+                    {game.registrationOpen ? 'Slots Open' : 'Full'}
+                  </span>
+                </div>
 
-        <div className="space-y-1">
-          <span className="text-[11px] text-electric-cyan font-mono flex items-center space-x-1">
-            <Users className="w-3.5 h-3.5" />
-            <span>ROSTER SIZE</span>
-          </span>
-          <p className="text-xs sm:text-sm font-bold text-white font-mono">
-            {game.isTeam ? `${game.playersPerTeam} Players / Squad` : 'Solo Duel'}
-          </p>
-        </div>
+                <h1 className="font-poster font-black uppercase tracking-[-0.045em] leading-[0.92] text-4xl sm:text-6xl text-swiss-paper">
+                  <MaskReveal immediate>{game.title}</MaskReveal>
+                </h1>
 
-        <div className="space-y-1">
-          <span className="text-[11px] text-electric-cyan font-mono flex items-center space-x-1">
-            <Calendar className="w-3.5 h-3.5" />
-            <span>DATE</span>
-          </span>
-          <p className="text-xs sm:text-sm font-bold text-white font-mono">{game.date}</p>
-        </div>
+                <p className="mt-5 text-base sm:text-lg text-swiss-paper/70 leading-relaxed max-w-2xl">
+                  {game.shortDescription}
+                </p>
+              </div>
 
-        <div className="space-y-1">
-          <span className="text-[11px] text-electric-cyan font-mono flex items-center space-x-1">
-            <MapPin className="w-3.5 h-3.5" />
-            <span>ARENA VENUE</span>
-          </span>
-          <p className="text-xs sm:text-sm font-bold text-white font-mono truncate">{game.venue}</p>
-        </div>
-      </div>
-
-      {/* Main Details and Sidebars */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-          <div className="space-y-3">
-            <h2 className="text-xl font-bold text-white font-display">Tournament Overview</h2>
-            <div className="text-slate-300 text-sm leading-relaxed whitespace-pre-line bg-navy-950/70 p-6 rounded-2xl border border-electric-cyan/20">
-              {game.description}
+              {/* Spec Matrix */}
+              <dl className="grid grid-cols-2 sm:grid-cols-4 border border-swiss-paper/25 bg-swiss-ink-soft divide-x divide-y sm:divide-y-0 divide-swiss-paper/20">
+                <div className="p-4">
+                  <dt className="font-index text-[9px] uppercase tracking-[0.16em] text-swiss-acid flex items-center gap-1">
+                    <Monitor className="w-3 h-3" /> Platform
+                  </dt>
+                  <dd className="mt-1 font-index font-semibold text-xs text-swiss-paper truncate">
+                    {game.platform}
+                  </dd>
+                </div>
+                <div className="p-4">
+                  <dt className="font-index text-[9px] uppercase tracking-[0.16em] text-swiss-acid flex items-center gap-1">
+                    <Users className="w-3 h-3" /> Roster
+                  </dt>
+                  <dd className="mt-1 font-index font-semibold text-xs text-swiss-paper">
+                    {game.isTeam ? `${game.playersPerTeam} Players` : 'Solo 1v1'}
+                  </dd>
+                </div>
+                <div className="p-4">
+                  <dt className="font-index text-[9px] uppercase tracking-[0.16em] text-swiss-acid flex items-center gap-1">
+                    <Calendar className="w-3 h-3" /> Date
+                  </dt>
+                  <dd className="mt-1 font-index font-semibold text-xs text-swiss-paper">
+                    {game.date}
+                  </dd>
+                </div>
+                <div className="p-4">
+                  <dt className="font-index text-[9px] uppercase tracking-[0.16em] text-swiss-acid flex items-center gap-1">
+                    <MapPin className="w-3 h-3" /> Arena
+                  </dt>
+                  <dd className="mt-1 font-index font-semibold text-xs text-swiss-paper truncate">
+                    {game.venue}
+                  </dd>
+                </div>
+              </dl>
             </div>
-          </div>
 
-          <div className="space-y-3">
-            <h2 className="text-xl font-bold text-white font-display">Format & Structure</h2>
-            <div className="p-4 rounded-xl bg-navy-950/70 border border-electric-cyan/20 text-xs sm:text-sm text-slate-300 font-mono">
-              {game.format}
-            </div>
+            <motion.div
+              initial={{ opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' }}
+              animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
+              transition={{ duration: 0.72, ease: SWISS_EASE }}
+              className="lg:col-span-5 border border-swiss-acid bg-black shadow-brutal-acid overflow-hidden aspect-[4/3] lg:aspect-auto lg:min-h-[320px]"
+            >
+              <img
+                src={game.posterUrl}
+                alt={game.title}
+                className="w-full h-full object-cover"
+              />
+            </motion.div>
           </div>
+        </div>
+      </section>
 
-          <div className="space-y-3">
-            <h2 className="text-xl font-bold text-white font-display">Tournament Rules & Fair Play</h2>
-            <div className="p-6 rounded-2xl bg-navy-950/70 border border-electric-cyan/20 space-y-3">
+      {/* Main Column + Sticky Booking Column */}
+      <section className="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Brief */}
+          <div className="lg:col-span-8 space-y-12">
+            <RevealBlock>
+              <span className="swiss-kicker text-swiss-acid">01 / Briefing</span>
+              <h2 className="mt-2 font-poster font-black uppercase tracking-[-0.03em] text-2xl sm:text-3xl text-swiss-paper pb-4 border-b border-swiss-paper/25">
+                Tournament Overview
+              </h2>
+              <p className="mt-5 text-sm sm:text-base text-swiss-paper/75 leading-relaxed whitespace-pre-line">
+                {game.description}
+              </p>
+            </RevealBlock>
+
+            {game.format && (
+              <RevealBlock>
+                <span className="swiss-kicker text-swiss-acid">02 / Structure</span>
+                <h2 className="mt-2 font-poster font-black uppercase tracking-[-0.03em] text-2xl sm:text-3xl text-swiss-paper pb-4 border-b border-swiss-paper/25">
+                  Bracket Format
+                </h2>
+                <div className="mt-5 border border-swiss-paper/25 bg-swiss-ink-soft p-5 font-index text-xs sm:text-sm text-swiss-acid leading-relaxed">
+                  {game.format}
+                </div>
+              </RevealBlock>
+            )}
+
+            <RevealBlock>
+              <span className="swiss-kicker text-swiss-acid">03 / Fair Play</span>
+              <h2 className="mt-2 font-poster font-black uppercase tracking-[-0.03em] text-2xl sm:text-3xl text-swiss-paper pb-4 border-b border-swiss-paper/25">
+                Rules &amp; Equipment
+              </h2>
               {game.rules && game.rules.length > 0 ? (
-                <ul className="space-y-2.5 text-xs sm:text-sm text-slate-300">
+                <ol className="mt-2 divide-y divide-swiss-paper/15 border-b border-swiss-paper/15">
                   {game.rules.map((rule, idx) => (
-                    <li key={idx} className="flex items-start space-x-2.5">
-                      <span className="w-5 h-5 rounded-md bg-electric-cyan/20 border border-electric-cyan text-electric-cyan flex-shrink-0 flex items-center justify-center text-xs font-mono font-bold mt-0.5">
-                        {idx + 1}
+                    <li key={idx} className="py-4 flex items-start gap-5">
+                      <span className="font-index font-bold text-sm text-swiss-acid tabular-nums shrink-0 w-7 pt-0.5">
+                        {String(idx + 1).padStart(2, '0')}
                       </span>
-                      <span className="leading-relaxed">{rule}</span>
+                      <span className="text-sm sm:text-base text-swiss-paper/85 leading-relaxed">
+                        {rule}
+                      </span>
                     </li>
                   ))}
-                </ul>
+                </ol>
               ) : (
-                <p className="text-xs text-slate-400">Official tournament rules apply.</p>
+                <p className="mt-4 text-sm text-swiss-paper/60">
+                  Official tournament marshal rules apply.
+                </p>
               )}
-            </div>
+            </RevealBlock>
           </div>
-        </div>
 
-        {/* Right Sidebar */}
-        <div className="space-y-6">
-          {/* Prizes Card */}
-          <div className="p-6 rounded-2xl bg-navy-950 border border-electric-cyan/30 space-y-4">
-            <div className="flex items-center space-x-2 text-electric-cyan">
-              <Trophy className="w-5 h-5" />
-              <h3 className="text-base font-bold text-white font-display">Tournament Prize Pool</h3>
-            </div>
+          {/* Right Sticky Sidebar */}
+          <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-[96px]">
+            {/* Slot Booking Card */}
+            <div className="border border-swiss-acid bg-swiss-ink-soft p-6 shadow-[6px_6px_0_0_#0B3EFF] space-y-5">
+              <div className="flex items-end justify-between border-b border-swiss-paper/20 pb-4">
+                <div>
+                  <span className="font-index text-[10px] uppercase tracking-[0.16em] text-swiss-paper/55 block">
+                    Entry Slot Fee
+                  </span>
+                  <span className="font-poster font-black text-4xl tracking-[-0.04em] text-swiss-paper tabular-nums">
+                    ₹{game.fee}
+                  </span>
+                </div>
+                <span
+                  className={`px-2.5 py-1 font-index text-[10px] font-bold uppercase tracking-[0.16em] ${
+                    game.registrationOpen
+                      ? 'bg-swiss-acid text-swiss-ink'
+                      : 'bg-swiss-paper/15 text-swiss-paper/50'
+                  }`}
+                >
+                  {game.registrationOpen ? 'Open' : 'Full'}
+                </span>
+              </div>
 
-            <div className="space-y-2.5 text-xs font-mono">
-              <div className="p-3 rounded-xl bg-black border border-electric-cyan/40 flex items-center justify-between">
-                <span className="font-bold text-electric-cyan">CHAMPIONS</span>
-                <span className="text-white font-semibold">{game.prizes?.first || 'Trophy + Cash'}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-black border border-slate-700 flex items-center justify-between">
-                <span className="font-bold text-slate-300">RUNNERS-UP</span>
-                <span className="text-white font-semibold">{game.prizes?.second || 'Plaque + Cash'}</span>
-              </div>
-              {game.prizes?.third && (
-                <div className="p-3 rounded-xl bg-black border border-slate-800 flex items-center justify-between">
-                  <span className="font-bold text-slate-400">3RD PLACE</span>
-                  <span className="text-white font-semibold">{game.prizes.third}</span>
+              {maxSlots > 0 && (
+                <div>
+                  <div className="flex items-center justify-between font-index text-[10px] uppercase tracking-[0.14em] mb-1.5">
+                    <span className="text-swiss-paper/60">Slot Capacity</span>
+                    <span className="text-swiss-acid font-bold tabular-nums">
+                      {filledSlots} / {maxSlots}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full bg-swiss-paper/15 overflow-hidden">
+                    <div
+                      className="h-full bg-swiss-acid transition-all duration-500"
+                      style={{ width: `${fillPercent}%` }}
+                    />
+                  </div>
                 </div>
               )}
+
+              <button
+                onClick={() => setIsModalOpen(true)}
+                disabled={!game.registrationOpen}
+                className={`w-full py-4 px-5 font-index text-xs font-bold uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition-colors ${
+                  game.registrationOpen
+                    ? 'bg-swiss-acid text-swiss-ink hover:bg-swiss-cobalt hover:text-swiss-paper'
+                    : 'bg-swiss-paper/10 text-swiss-paper/40 cursor-not-allowed'
+                }`}
+              >
+                <span>{game.registrationOpen ? 'Lock Tournament Slot' : 'Slots Filled'}</span>
+                {game.registrationOpen && <ArrowUpRight className="w-4 h-4" />}
+              </button>
             </div>
-          </div>
 
-          {/* Registration CTA card */}
-          <div className="p-6 rounded-2xl bg-gradient-to-b from-navy-950 to-black border border-electric-cyan/40 space-y-4 shadow-glass">
-            <div className="flex justify-between items-center">
-              <div>
-                <span className="text-xs text-slate-400 block font-mono">Entry Slot Fee</span>
-                <span className="text-2xl font-black text-white font-mono">₹{game.fee}</span>
-              </div>
-              <span className="px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-950 text-emerald-300 border border-emerald-500/40">
-                {game.registrationOpen ? 'Slots Open' : 'Full'}
-              </span>
-            </div>
-
-            <button
-              onClick={() => setIsModalOpen(true)}
-              disabled={!game.registrationOpen}
-              className={`w-full py-3.5 rounded-xl font-bold text-xs uppercase tracking-wider font-mono transition-all duration-200 flex items-center justify-center space-x-2 ${
-                game.registrationOpen
-                  ? 'bg-gradient-to-r from-cyan-500 via-cobalt-600 to-cobalt-700 hover:from-cyan-400 hover:to-cobalt-600 text-white shadow-glow-cyan'
-                  : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
-              }`}
-            >
-              <span>{game.registrationOpen ? 'Book Tournament Slot' : 'Slots Filled'}</span>
-              {game.registrationOpen && <Sparkles className="w-4 h-4" />}
-            </button>
-          </div>
-
-          {/* Coordinators */}
-          {game.coordinators && game.coordinators.length > 0 && (
-            <div className="p-5 rounded-2xl bg-navy-950 border border-electric-cyan/20 space-y-3">
-              <h4 className="text-xs font-mono font-bold text-electric-cyan uppercase">Esports Marshals</h4>
-              <div className="space-y-2 text-xs">
-                {game.coordinators.map((coord, idx) => (
-                  <div key={idx} className="flex items-center justify-between">
-                    <div>
-                      <p className="font-bold text-white">{coord.name}</p>
-                      <p className="text-[10px] text-slate-400">{coord.role}</p>
-                    </div>
-                    <a
-                      href={`tel:${coord.phone}`}
-                      className="flex items-center space-x-1 text-electric-cyan hover:underline font-mono"
-                    >
-                      <Phone className="w-3 h-3" />
-                      <span>{coord.phone}</span>
-                    </a>
+            {/* Prizes */}
+            <div className="border border-swiss-paper/25 bg-swiss-cobalt text-swiss-paper p-6 space-y-4">
+              <p className="font-index text-[10px] font-bold uppercase tracking-[0.18em] text-swiss-acid">
+                / Prize Pool
+              </p>
+              <div className="divide-y divide-swiss-paper/25 border-t border-swiss-paper/25 text-sm">
+                <div className="py-3 flex items-baseline justify-between gap-4">
+                  <span className="font-index text-[11px] uppercase tracking-[0.12em] text-swiss-acid shrink-0">
+                    1st
+                  </span>
+                  <span className="font-semibold text-right">
+                    {game.prizes?.first || 'Cash + Trophy'}
+                  </span>
+                </div>
+                <div className="py-3 flex items-baseline justify-between gap-4">
+                  <span className="font-index text-[11px] uppercase tracking-[0.12em] text-swiss-paper/75 shrink-0">
+                    2nd
+                  </span>
+                  <span className="font-semibold text-right">
+                    {game.prizes?.second || 'Cash + Plaque'}
+                  </span>
+                </div>
+                {game.prizes?.third && (
+                  <div className="py-3 flex items-baseline justify-between gap-4">
+                    <span className="font-index text-[11px] uppercase tracking-[0.12em] text-swiss-paper/60 shrink-0">
+                      3rd
+                    </span>
+                    <span className="font-semibold text-right">{game.prizes.third}</span>
                   </div>
-                ))}
+                )}
               </div>
             </div>
-          )}
-        </div>
-      </div>
 
-      {/* Registration Modal */}
+            {/* Esports Marshals */}
+            {game.coordinators && game.coordinators.length > 0 && (
+              <div className="border border-swiss-paper/25 bg-swiss-ink-soft p-6 space-y-3">
+                <h4 className="font-index text-[10px] font-bold uppercase tracking-[0.18em] text-swiss-acid">
+                  / Esports Marshals
+                </h4>
+                <div className="divide-y divide-swiss-paper/15">
+                  {game.coordinators.map((coord, idx) => (
+                    <div
+                      key={idx}
+                      className="py-3 first:pt-1 last:pb-0 flex items-center justify-between gap-3"
+                    >
+                      <div>
+                        <p className="font-poster font-bold text-sm text-swiss-paper">
+                          {coord.name}
+                        </p>
+                        <p className="font-index text-[10px] uppercase tracking-[0.12em] text-swiss-paper/55">
+                          {coord.role}
+                        </p>
+                      </div>
+                      <a
+                        href={`tel:${coord.phone}`}
+                        className="inline-flex items-center gap-1.5 font-index text-[11px] font-semibold text-swiss-acid hover:underline"
+                      >
+                        <Phone className="w-3 h-3" />
+                        <span>{coord.phone}</span>
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
+      </section>
+
+      {/* Registration Modal (preserved) */}
       <RegistrationModal
         item={game}
         itemType="Game"

@@ -146,6 +146,13 @@ export const cancelRegistration = async (req, res, next) => {
       });
     }
 
+    if (registration.registrationStatus === 'CANCELLED') {
+      return res.status(400).json({
+        success: false,
+        message: 'Registration is already cancelled',
+      });
+    }
+
     registration.registrationStatus = 'CANCELLED';
     await registration.save();
 

@@ -1,21 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { eventService } from '../services/eventService';
-import RegistrationModal from '../components/registration/RegistrationModal';
+import { motion } from 'framer-motion';
 import {
   Calendar,
   Clock,
   MapPin,
   Users,
-  Trophy,
-  ShieldAlert,
   ArrowLeft,
+  ArrowUpRight,
   Share2,
-  Sparkles,
   Phone,
-  CheckCircle2,
 } from 'lucide-react';
+import { eventService } from '../services/eventService';
+import RegistrationModal from '../components/registration/RegistrationModal';
 import { useNotification } from '../context/NotificationContext';
+import { MaskReveal, RevealBlock, SWISS_EASE } from '../components/motion/MotionPrimitives';
 
 export const EventDetailsPage = () => {
   const { identifier } = useParams();
@@ -52,14 +51,19 @@ export const EventDetailsPage = () => {
       });
     } else {
       navigator.clipboard.writeText(window.location.href);
-      showToast('Event link copied to clipboard!', 'success');
+      showToast('Event link copied to clipboard.', 'success');
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-cobalt-500/30 border-t-electric-cyan rounded-full animate-spin"></div>
+      <div className="min-h-[70vh] bg-swiss-paper flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-swiss-ink border-t-swiss-cobalt animate-spin" />
+          <span className="font-index text-[10px] uppercase tracking-[0.2em] text-swiss-muted">
+            Loading Competition Sheet
+          </span>
+        </div>
       </div>
     );
   }
@@ -67,212 +71,275 @@ export const EventDetailsPage = () => {
   if (!event) return null;
 
   return (
-    <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
-      {/* Back button */}
-      <div>
-        <Link
-          to="/events"
-          className="inline-flex items-center space-x-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to All Events</span>
-        </Link>
-      </div>
-
-      {/* Hero Poster Banner */}
-      <div className="relative rounded-3xl overflow-hidden aspect-[21/9] min-h-[300px] border border-cobalt-500/30 shadow-2xl">
-        <img
-          src={event.posterUrl}
-          alt={event.title}
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-navy-950 via-navy-950/60 to-transparent"></div>
-
-        <div className="absolute top-4 right-4 flex items-center space-x-2">
-          <button
-            onClick={handleShare}
-            className="p-2.5 rounded-xl bg-navy-900/80 border border-cobalt-500/30 text-slate-300 hover:text-white backdrop-blur-md transition-colors"
-            title="Share Event"
+    <div className="bg-swiss-paper text-swiss-ink min-h-[85vh]">
+      {/* Top Utility Bar */}
+      <div className="border-b border-swiss-ink bg-swiss-paper-light">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-3.5 flex items-center justify-between gap-4">
+          <Link
+            to="/events"
+            className="inline-flex items-center gap-2 font-index text-[11px] font-semibold uppercase tracking-[0.14em] text-swiss-ink hover:text-swiss-cobalt transition-colors"
           >
-            <Share2 className="w-4 h-4" />
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to Programme</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleShare}
+            className="inline-flex items-center gap-2 px-3 py-1.5 border border-swiss-ink font-index text-[10px] font-bold uppercase tracking-[0.14em] hover:bg-swiss-ink hover:text-swiss-paper transition-colors"
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span>Share</span>
           </button>
         </div>
-
-        <div className="absolute bottom-6 left-6 right-6">
-          <div className="flex flex-wrap gap-2 mb-2">
-            <span className="px-3 py-1 rounded-full text-xs font-semibold bg-cobalt-950 text-electric-cyan border border-cobalt-500/40">
-              {event.category}
-            </span>
-            <span className="px-3 py-1 rounded-full text-xs font-bold bg-navy-900 text-white border border-cobalt-500/40">
-              {event.fee === 0 ? 'FREE ENTRY' : `Entry Fee: ₹${event.fee}`}
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-white font-display">
-            {event.title}
-          </h1>
-        </div>
       </div>
 
-      {/* Quick Info Grid */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-5 rounded-2xl bg-navy-850/80 border border-cobalt-500/20 shadow-glass">
-        <div className="space-y-1">
-          <span className="text-[11px] text-slate-400 font-mono flex items-center space-x-1">
-            <Calendar className="w-3.5 h-3.5 text-cobalt-400" />
-            <span>DATE</span>
-          </span>
-          <p className="text-sm font-bold text-white">{event.date}</p>
-        </div>
+      {/* Editorial Split Poster Header */}
+      <section className="border-b border-swiss-ink bg-swiss-paper-2">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 lg:py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+            <div className="lg:col-span-7 flex flex-col justify-between gap-6">
+              <div>
+                <div className="flex flex-wrap items-center gap-2 mb-5">
+                  <span className="px-2.5 py-1 bg-swiss-cobalt text-swiss-paper font-index text-[10px] font-bold uppercase tracking-[0.18em]">
+                    {event.category}
+                  </span>
+                  <span className="px-2.5 py-1 border border-swiss-ink bg-swiss-paper-light font-index text-[10px] font-bold uppercase tracking-[0.18em] text-swiss-ink">
+                    {event.registrationOpen ? 'Registration Open' : 'Closed'}
+                  </span>
+                </div>
 
-        <div className="space-y-1">
-          <span className="text-[11px] text-slate-400 font-mono flex items-center space-x-1">
-            <Clock className="w-3.5 h-3.5 text-cobalt-400" />
-            <span>TIME SCHEDULE</span>
-          </span>
-          <p className="text-sm font-bold text-white">{event.time}</p>
-        </div>
+                <h1 className="font-poster font-black uppercase tracking-[-0.045em] leading-[0.92] text-4xl sm:text-6xl text-swiss-ink">
+                  <MaskReveal immediate>{event.title}</MaskReveal>
+                </h1>
 
-        <div className="space-y-1">
-          <span className="text-[11px] text-slate-400 font-mono flex items-center space-x-1">
-            <MapPin className="w-3.5 h-3.5 text-cobalt-400" />
-            <span>VENUE</span>
-          </span>
-          <p className="text-sm font-bold text-white truncate">{event.venue}</p>
-        </div>
+                <p className="mt-5 text-base sm:text-lg text-swiss-muted leading-relaxed max-w-2xl">
+                  {event.shortDescription}
+                </p>
+              </div>
 
-        <div className="space-y-1">
-          <span className="text-[11px] text-slate-400 font-mono flex items-center space-x-1">
-            <Users className="w-3.5 h-3.5 text-cobalt-400" />
-            <span>TEAM FORMAT</span>
-          </span>
-          <p className="text-sm font-bold text-white">
-            {event.isTeam ? `${event.minTeamSize} - ${event.maxTeamSize} Members` : 'Solo'}
-          </p>
-        </div>
-      </div>
-
-      {/* Main Details & Rules */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 space-y-8">
-          {/* Detailed Overview */}
-          <div className="space-y-3">
-            <h2 className="text-xl font-bold text-white font-display">Event Description</h2>
-            <div className="text-slate-300 text-sm leading-relaxed whitespace-pre-line bg-navy-850/50 p-6 rounded-2xl border border-cobalt-500/15">
-              {event.description}
+              {/* Ruled Key Facts */}
+              <dl className="grid grid-cols-2 sm:grid-cols-4 border border-swiss-ink bg-swiss-paper-light divide-x divide-y sm:divide-y-0 divide-swiss-ink">
+                <div className="p-4">
+                  <dt className="font-index text-[9px] uppercase tracking-[0.16em] text-swiss-subtle flex items-center gap-1">
+                    <Calendar className="w-3 h-3 text-swiss-cobalt" /> Date
+                  </dt>
+                  <dd className="mt-1 font-poster font-bold text-xs sm:text-sm text-swiss-ink">
+                    {event.date}
+                  </dd>
+                </div>
+                <div className="p-4">
+                  <dt className="font-index text-[9px] uppercase tracking-[0.16em] text-swiss-subtle flex items-center gap-1">
+                    <Clock className="w-3 h-3 text-swiss-cobalt" /> Time
+                  </dt>
+                  <dd className="mt-1 font-poster font-bold text-xs sm:text-sm text-swiss-ink">
+                    {event.time}
+                  </dd>
+                </div>
+                <div className="p-4">
+                  <dt className="font-index text-[9px] uppercase tracking-[0.16em] text-swiss-subtle flex items-center gap-1">
+                    <Users className="w-3 h-3 text-swiss-cobalt" /> Format
+                  </dt>
+                  <dd className="mt-1 font-poster font-bold text-xs sm:text-sm text-swiss-ink">
+                    {event.isTeam
+                      ? `${event.minTeamSize}–${event.maxTeamSize} Members`
+                      : 'Solo Entry'}
+                  </dd>
+                </div>
+                <div className="p-4">
+                  <dt className="font-index text-[9px] uppercase tracking-[0.16em] text-swiss-subtle flex items-center gap-1">
+                    <MapPin className="w-3 h-3 text-swiss-cobalt" /> Venue
+                  </dt>
+                  <dd className="mt-1 font-poster font-bold text-xs sm:text-sm text-swiss-ink truncate">
+                    {event.venue}
+                  </dd>
+                </div>
+              </dl>
             </div>
-          </div>
 
-          {/* Rules and Regulations */}
-          <div className="space-y-3">
-            <h2 className="text-xl font-bold text-white font-display">Rules & Regulations</h2>
-            <div className="p-6 rounded-2xl bg-navy-850/50 border border-cobalt-500/15 space-y-3">
+            <motion.div
+              initial={{ opacity: 0, clipPath: 'inset(100% 0% 0% 0%)' }}
+              animate={{ opacity: 1, clipPath: 'inset(0% 0% 0% 0%)' }}
+              transition={{ duration: 0.72, ease: SWISS_EASE }}
+              className="lg:col-span-5 border border-swiss-ink bg-swiss-ink shadow-brutal-cobalt-lg overflow-hidden aspect-[4/3] lg:aspect-auto lg:min-h-[320px]"
+            >
+              <img
+                src={event.posterUrl}
+                alt={event.title}
+                className="w-full h-full object-cover"
+              />
+            </motion.div>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Details + Sticky Registration Column */}
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-16">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* Left Editorial Column */}
+          <div className="lg:col-span-8 space-y-12">
+            <RevealBlock>
+              <span className="swiss-kicker text-swiss-cobalt">01 / Brief</span>
+              <h2 className="mt-2 font-poster font-black uppercase tracking-[-0.03em] text-2xl sm:text-3xl text-swiss-ink pb-4 border-b border-swiss-ink">
+                Overview
+              </h2>
+              <p className="mt-5 text-sm sm:text-base text-swiss-muted leading-relaxed whitespace-pre-line">
+                {event.description}
+              </p>
+            </RevealBlock>
+
+            <RevealBlock>
+              <span className="swiss-kicker text-swiss-cobalt">02 / Regulations</span>
+              <h2 className="mt-2 font-poster font-black uppercase tracking-[-0.03em] text-2xl sm:text-3xl text-swiss-ink pb-4 border-b border-swiss-ink">
+                Rules & Format
+              </h2>
               {event.rules && event.rules.length > 0 ? (
-                <ul className="space-y-2.5 text-xs sm:text-sm text-slate-300">
+                <ol className="mt-2 divide-y divide-swiss-ink/20 border-b border-swiss-ink/20">
                   {event.rules.map((rule, idx) => (
-                    <li key={idx} className="flex items-start space-x-2.5">
-                      <span className="w-5 h-5 rounded-full bg-cobalt-950 border border-cobalt-500/30 text-electric-cyan flex-shrink-0 flex items-center justify-center text-xs font-mono font-bold mt-0.5">
-                        {idx + 1}
+                    <li key={idx} className="py-4 flex items-start gap-5">
+                      <span className="font-poster font-black text-lg text-swiss-cobalt tabular-nums shrink-0 w-7">
+                        {String(idx + 1).padStart(2, '0')}
                       </span>
-                      <span className="leading-relaxed">{rule}</span>
+                      <span className="text-sm sm:text-base text-swiss-ink/90 leading-relaxed">
+                        {rule}
+                      </span>
                     </li>
                   ))}
-                </ul>
+                </ol>
               ) : (
-                <p className="text-xs text-slate-400">Standard college festival rules apply.</p>
+                <p className="mt-4 text-sm text-swiss-muted">
+                  Standard Cobalt Skies festival guidelines apply.
+                </p>
               )}
-            </div>
+            </RevealBlock>
+
+            {event.eligibility && (
+              <RevealBlock>
+                <span className="swiss-kicker text-swiss-cobalt">03 / Eligibility</span>
+                <h2 className="mt-2 font-poster font-black uppercase tracking-[-0.03em] text-2xl sm:text-3xl text-swiss-ink pb-4 border-b border-swiss-ink">
+                  Who Can Compete
+                </h2>
+                <p className="mt-4 text-sm sm:text-base text-swiss-muted leading-relaxed">
+                  {event.eligibility}
+                </p>
+              </RevealBlock>
+            )}
           </div>
 
-          {/* Eligibility */}
-          <div className="space-y-3">
-            <h2 className="text-xl font-bold text-white font-display">Eligibility Criteria</h2>
-            <div className="p-4 rounded-xl bg-navy-850/50 border border-cobalt-500/15 text-xs text-slate-300">
-              {event.eligibility}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Sidebar: Prizes & Register CTA */}
-        <div className="space-y-6">
-          {/* Cash Prizes Card */}
-          <div className="p-6 rounded-2xl bg-navy-850 border border-cobalt-500/25 space-y-4">
-            <div className="flex items-center space-x-2 text-amber-400">
-              <Trophy className="w-5 h-5" />
-              <h3 className="text-base font-bold text-white font-display">Prize Pool & Honors</h3>
-            </div>
-
-            <div className="space-y-2.5 text-xs">
-              <div className="p-3 rounded-xl bg-navy-900 border border-amber-500/30 flex items-center justify-between">
-                <span className="font-bold text-amber-300">1st Place</span>
-                <span className="text-white font-semibold">{event.prizes?.first || 'Trophy + Cash'}</span>
-              </div>
-              <div className="p-3 rounded-xl bg-navy-900 border border-slate-700 flex items-center justify-between">
-                <span className="font-bold text-slate-300">2nd Place</span>
-                <span className="text-white font-semibold">{event.prizes?.second || 'Shield + Cash'}</span>
-              </div>
-              {event.prizes?.third && (
-                <div className="p-3 rounded-xl bg-navy-900 border border-amber-800/30 flex items-center justify-between">
-                  <span className="font-bold text-amber-600">3rd Place</span>
-                  <span className="text-white font-semibold">{event.prizes.third}</span>
+          {/* Right Sticky Action & Prize Column */}
+          <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-[96px]">
+            {/* Register Block */}
+            <div className="border border-swiss-ink bg-swiss-paper-light p-6 shadow-brutal-ink space-y-5">
+              <div className="flex items-end justify-between border-b border-swiss-ink/20 pb-4">
+                <div>
+                  <span className="font-index text-[10px] uppercase tracking-[0.16em] text-swiss-subtle block">
+                    Entry Fee
+                  </span>
+                  <span className="font-poster font-black text-4xl tracking-[-0.04em] text-swiss-ink tabular-nums">
+                    {event.fee === 0 ? 'FREE' : `₹${event.fee}`}
+                  </span>
                 </div>
-              )}
-            </div>
-          </div>
-
-          {/* Registration CTA card */}
-          <div className="p-6 rounded-2xl bg-gradient-to-b from-navy-850 to-navy-900 border border-cobalt-500/30 space-y-4 shadow-glass">
-            <div className="flex justify-between items-center">
-              <div>
-                <span className="text-xs text-slate-400 block">Registration Fee</span>
-                <span className="text-2xl font-extrabold text-white">
-                  {event.fee === 0 ? 'FREE' : `₹${event.fee}`}
+                <span
+                  className={`px-2.5 py-1 font-index text-[10px] font-bold uppercase tracking-[0.16em] ${
+                    event.registrationOpen
+                      ? 'bg-swiss-acid text-swiss-ink'
+                      : 'bg-swiss-paper-2 text-swiss-subtle border border-swiss-ink/30'
+                  }`}
+                >
+                  {event.registrationOpen ? 'Open' : 'Closed'}
                 </span>
               </div>
-              <span className="px-2.5 py-1 rounded-full text-xs font-mono font-semibold bg-emerald-950 text-emerald-300 border border-emerald-500/30">
-                {event.registrationOpen ? 'Open Now' : 'Closed'}
-              </span>
+
+              <button
+                onClick={() => setIsModalOpen(true)}
+                disabled={!event.registrationOpen}
+                className={`w-full py-4 px-5 font-index text-xs font-bold uppercase tracking-[0.14em] border border-swiss-ink flex items-center justify-center gap-2 transition-all ${
+                  event.registrationOpen
+                    ? 'bg-swiss-cobalt text-swiss-paper hover:bg-swiss-ink'
+                    : 'bg-swiss-paper-2 text-swiss-subtle cursor-not-allowed'
+                }`}
+              >
+                <span>
+                  {event.registrationOpen ? 'Register For Event' : 'Registrations Closed'}
+                </span>
+                {event.registrationOpen && <ArrowUpRight className="w-4 h-4" />}
+              </button>
+
+              <p className="font-index text-[10px] uppercase tracking-[0.12em] text-swiss-subtle">
+                Instant QR pass generated after UPI confirmation.
+              </p>
             </div>
 
-            <button
-              onClick={() => setIsModalOpen(true)}
-              disabled={!event.registrationOpen}
-              className={`w-full py-3.5 rounded-xl font-bold text-sm transition-all duration-200 flex items-center justify-center space-x-2 ${
-                event.registrationOpen
-                  ? 'bg-gradient-to-r from-cobalt-600 to-cobalt-700 hover:from-cobalt-500 hover:to-cobalt-600 text-white shadow-glow-cobalt'
-                  : 'bg-slate-800 text-slate-500 cursor-not-allowed border border-slate-700'
-              }`}
-            >
-              <span>{event.registrationOpen ? 'Register For This Event' : 'Registrations Closed'}</span>
-              {event.registrationOpen && <Sparkles className="w-4 h-4" />}
-            </button>
-          </div>
-
-          {/* Event Student Coordinators */}
-          {event.coordinators && event.coordinators.length > 0 && (
-            <div className="p-5 rounded-2xl bg-navy-850 border border-cobalt-500/20 space-y-3">
-              <h4 className="text-xs font-mono font-bold text-slate-400 uppercase">Student Coordinators</h4>
-              <div className="space-y-2 text-xs">
-                {event.coordinators.map((coord, idx) => (
-                  <div key={idx} className="flex items-center justify-between">
-                    <div>
-                      <p className="font-bold text-white">{coord.name}</p>
-                      <p className="text-[10px] text-slate-400">{coord.role}</p>
-                    </div>
-                    <a
-                      href={`tel:${coord.phone}`}
-                      className="flex items-center space-x-1 text-electric-cyan hover:underline font-mono"
-                    >
-                      <Phone className="w-3 h-3" />
-                      <span>{coord.phone}</span>
-                    </a>
+            {/* Prize Ledger */}
+            <div className="border border-swiss-ink bg-swiss-ink text-swiss-paper p-6 space-y-4">
+              <p className="font-index text-[10px] font-bold uppercase tracking-[0.18em] text-swiss-acid">
+                / Prize Pool & Honors
+              </p>
+              <div className="divide-y divide-swiss-paper/20 border-t border-swiss-paper/20 text-sm">
+                <div className="py-3 flex items-baseline justify-between gap-4">
+                  <span className="font-index text-[11px] uppercase tracking-[0.12em] text-swiss-acid shrink-0">
+                    1st
+                  </span>
+                  <span className="font-semibold text-right">
+                    {event.prizes?.first || 'Cash + Trophy'}
+                  </span>
+                </div>
+                <div className="py-3 flex items-baseline justify-between gap-4">
+                  <span className="font-index text-[11px] uppercase tracking-[0.12em] text-swiss-paper/70 shrink-0">
+                    2nd
+                  </span>
+                  <span className="font-semibold text-right">
+                    {event.prizes?.second || 'Cash + Shield'}
+                  </span>
+                </div>
+                {event.prizes?.third && (
+                  <div className="py-3 flex items-baseline justify-between gap-4">
+                    <span className="font-index text-[11px] uppercase tracking-[0.12em] text-swiss-paper/55 shrink-0">
+                      3rd
+                    </span>
+                    <span className="font-semibold text-right">{event.prizes.third}</span>
                   </div>
-                ))}
+                )}
               </div>
             </div>
-          )}
-        </div>
-      </div>
 
-      {/* Registration Modal */}
+            {/* Student Coordinators */}
+            {event.coordinators && event.coordinators.length > 0 && (
+              <div className="border border-swiss-ink bg-swiss-paper-light p-6 space-y-3">
+                <h4 className="font-index text-[10px] font-bold uppercase tracking-[0.18em] text-swiss-cobalt">
+                  / Student Coordinators
+                </h4>
+                <div className="divide-y divide-swiss-ink/15">
+                  {event.coordinators.map((coord, idx) => (
+                    <div
+                      key={idx}
+                      className="py-3 first:pt-1 last:pb-0 flex items-center justify-between gap-3"
+                    >
+                      <div>
+                        <p className="font-poster font-bold text-sm text-swiss-ink">
+                          {coord.name}
+                        </p>
+                        <p className="font-index text-[10px] uppercase tracking-[0.12em] text-swiss-subtle">
+                          {coord.role}
+                        </p>
+                      </div>
+                      <a
+                        href={`tel:${coord.phone}`}
+                        className="inline-flex items-center gap-1.5 font-index text-[11px] font-semibold text-swiss-cobalt hover:underline"
+                      >
+                        <Phone className="w-3 h-3" />
+                        <span>{coord.phone}</span>
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        </div>
+      </section>
+
+      {/* Registration Modal (preserved) */}
       <RegistrationModal
         item={event}
         itemType="Event"

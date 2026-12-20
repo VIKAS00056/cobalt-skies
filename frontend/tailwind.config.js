@@ -7,59 +7,47 @@ export default {
   theme: {
     extend: {
       colors: {
-        cobalt: {
-          50: '#eff6ff',
-          100: '#dbeafe',
-          200: '#bfdbfe',
-          300: '#93c5fd',
-          400: '#60a5fa',
-          500: '#3b82f6',
-          600: '#2563eb',
-          700: '#1d4ed8',
-          800: '#1e40af',
-          900: '#0047ab', // Iconic Cobalt Blue
-          950: '#0b1d44',
+        // Swiss Neo-Brutalist Festival Design System — "Cobalt Paper & Ink"
+        swiss: {
+          paper: '#F4F1EA',
+          'paper-2': '#EAE5DA',
+          'paper-light': '#FBF9F4',
+          ink: '#0B0B0E',
+          'ink-soft': '#1A1A1F',
+          muted: '#4A4945',
+          subtle: '#6E6C65',
+          rule: '#1C1C20',
+          cobalt: '#0B3EFF',
+          'cobalt-dark': '#0027B3',
+          'cobalt-soft': '#DCE3FF',
+          acid: '#D6FF3F',
+          signal: '#E03C28',
         },
-        navy: {
-          800: '#0b1329',
-          850: '#080e21',
-          900: '#050b18', // Deep Space Navy
-          950: '#02050d',
-        },
-        electric: {
-          cyan: '#00F0FF',
-          blue: '#38BDF8',
-          purple: '#A855F7',
-          pink: '#EC4899',
-        }
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Outfit', 'Space Grotesk', 'sans-serif'],
-        mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+        poster: ['Archivo', 'Helvetica Neue', 'Arial', 'sans-serif'],
+        editorial: ['Instrument Serif', 'Georgia', 'serif'],
+        ui: ['Instrument Sans', 'system-ui', 'sans-serif'],
+        index: ['IBM Plex Mono', 'ui-monospace', 'monospace'],
       },
       boxShadow: {
-        'glow-cobalt': '0 0 25px -5px rgba(0, 71, 171, 0.5)',
-        'glow-cyan': '0 0 25px -5px rgba(0, 240, 255, 0.4)',
-        'glow-purple': '0 0 25px -5px rgba(168, 85, 247, 0.4)',
-        'glass': '0 8px 32px 0 rgba(0, 71, 171, 0.15)',
-      },
-      animation: {
-        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-        'float': 'float 6s ease-in-out infinite',
-        'glow': 'glow 3s ease-in-out infinite alternate',
+        'brutal-ink': '4px 4px 0 0 #0B0B0E',
+        'brutal-ink-lg': '6px 6px 0 0 #0B0B0E',
+        'brutal-cobalt': '4px 4px 0 0 #0B3EFF',
+        'brutal-cobalt-lg': '6px 6px 0 0 #0B3EFF',
+        'brutal-acid': '4px 4px 0 0 #D6FF3F',
+        'brutal-paper': '4px 4px 0 0 #F4F1EA',
       },
       keyframes: {
-        float: {
-          '0%, 100%': { transform: 'translateY(0px)' },
-          '50%': { transform: 'translateY(-12px)' },
+        marquee: {
+          '0%': { transform: 'translateX(0%)' },
+          '100%': { transform: 'translateX(-50%)' },
         },
-        glow: {
-          '0%': { opacity: '0.4', filter: 'blur(20px)' },
-          '100%': { opacity: '0.8', filter: 'blur(30px)' },
-        }
-      }
+      },
+      animation: {
+        marquee: 'marquee 32s linear infinite',
+      },
     },
   },
   plugins: [],
-}
+};

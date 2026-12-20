@@ -8,10 +8,12 @@ export const AdminRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-navy-900 flex items-center justify-center">
-        <div className="flex flex-col items-center space-y-4">
-          <div className="w-12 h-12 border-4 border-cobalt-500/30 border-t-electric-cyan rounded-full animate-spin"></div>
-          <p className="text-slate-400 font-mono text-sm">Verifying administrator clearance...</p>
+      <div className="min-h-screen bg-swiss-paper flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-8 h-8 border-2 border-swiss-ink border-t-swiss-cobalt animate-spin" />
+          <p className="font-index text-[10px] uppercase tracking-[0.2em] text-swiss-muted">
+            Verifying admin clearance...
+          </p>
         </div>
       </div>
     );

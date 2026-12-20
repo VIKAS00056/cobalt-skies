@@ -1,18 +1,18 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
+import BrandMark from './BrandMark';
+import { SWISS_EASE } from '../motion/MotionPrimitives';
 import {
-  Sparkles,
   Menu,
   X,
-  User,
   LayoutDashboard,
   ShieldAlert,
   LogOut,
   Ticket,
   ChevronDown,
-  Gamepad2,
-  Calendar,
+  ArrowUpRight,
 } from 'lucide-react';
 
 export const Navbar = () => {
@@ -20,14 +20,13 @@ export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
+  const dropdownRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
+    const handleScroll = () => setIsScrolled(window.scrollY > 12);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -35,7 +34,30 @@ export const Navbar = () => {
   useEffect(() => {
     setMobileMenuOpen(false);
     setProfileDropdownOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.hash]);
+
+  // Close desktop dropdown on outside click
+  useEffect(() => {
+    const onClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setProfileDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onClickOutside);
+    return () => document.removeEventListener('mousedown', onClickOutside);
+  }, []);
+
+  // Lock body scroll when mobile drawer is open
+  useEffect(() => {
+    if (mobileMenuOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [mobileMenuOpen]);
 
   const handleLogout = () => {
     logout();
@@ -43,257 +65,289 @@ export const Navbar = () => {
   };
 
   const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'About', path: '/#about' },
-    { name: 'Events', path: '/events' },
-    { name: 'Games', path: '/games' },
-    { name: 'Contact', path: '/#contact' },
+    { name: 'Programme', short: '01', path: '/events' },
+    { name: 'Arcade', short: '02', path: '/games' },
+    { name: 'About', short: '03', path: '/#about' },
+    { name: 'Desk', short: '04', path: '/#contact' },
   ];
 
+  const isRouteActive = (path) => {
+    if (path.startsWith('/#')) return false;
+    return location.pathname === path || location.pathname.startsWith(`${path}/`);
+  };
+
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-navy-900/90 backdrop-blur-md border-b border-cobalt-500/20 shadow-lg shadow-black/40 py-3'
-          : 'bg-transparent py-5'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Brand Logo */}
-          <Link to="/" className="flex items-center space-x-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cobalt-700 via-cobalt-500 to-electric-cyan flex items-center justify-center shadow-glow-cobalt group-hover:scale-105 transition-transform duration-300">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <span className="text-xl font-extrabold tracking-wider font-display text-white uppercase flex items-center">
-                COBALT<span className="text-electric-cyan ml-1.5 font-light">SKIES</span>
+    <>
+      <header
+        className={`fixed top-0 left-0 right-0 z-40 transition-colors duration-200 border-b border-swiss-ink ${
+          isScrolled ? 'bg-swiss-paper-light' : 'bg-swiss-paper'
+        }`}
+      >
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 h-[68px] md:h-[74px] flex items-center justify-between gap-4">
+          {/* Brand Mark + Wordmark */}
+          <Link to="/" className="flex items-center gap-3 group shrink-0">
+            <BrandMark size={34} className="transition-transform duration-200 group-hover:scale-95" />
+            <div className="leading-none">
+              <span className="block font-poster font-black text-lg sm:text-xl tracking-[-0.04em] text-swiss-ink uppercase">
+                Cobalt <span className="text-swiss-cobalt">Skies</span>
               </span>
-              <span className="block text-[10px] tracking-widest text-cobalt-400 font-mono -mt-1 uppercase">
-                National Fest 2026
+              <span className="block font-index text-[10px] tracking-[0.2em] text-swiss-muted uppercase mt-0.5">
+                Ed. 2026 · Nov 20–22
               </span>
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
+          {/* Desktop Index Navigation */}
+          <nav className="hidden md:flex items-center h-full border-l border-r border-swiss-ink/15">
             {navLinks.map((link) => {
               const isHash = link.path.startsWith('/#');
-              if (isHash) {
-                return (
-                  <a
-                    key={link.name}
-                    href={link.path}
-                    className="px-3.5 py-2 text-sm font-medium text-slate-300 hover:text-white rounded-lg transition-colors hover:bg-cobalt-950/40"
-                  >
+              const active = isRouteActive(link.path);
+
+              const inner = (
+                <span className="relative flex items-center gap-2 px-5 lg:px-6 h-full font-index text-[11px] font-semibold uppercase tracking-[0.14em]">
+                  <span className={active ? 'text-swiss-cobalt' : 'text-swiss-subtle'}>
+                    {link.short}
+                  </span>
+                  <span className="text-swiss-ink group-hover:text-swiss-cobalt transition-colors">
                     {link.name}
-                  </a>
-                );
-              }
-              return (
+                  </span>
+                  {active && (
+                    <motion.span
+                      layoutId="nav-active-bar"
+                      transition={{ duration: 0.28, ease: SWISS_EASE }}
+                      className="absolute bottom-0 left-0 right-0 h-[3px] bg-swiss-cobalt"
+                    />
+                  )}
+                </span>
+              );
+
+              return isHash ? (
+                <Link
+                  key={link.name}
+                  to={link.path}
+                  className="group relative h-full flex items-center border-r last:border-r-0 border-swiss-ink/15 hover:bg-swiss-paper-2 transition-colors"
+                >
+                  {inner}
+                </Link>
+              ) : (
                 <NavLink
                   key={link.name}
                   to={link.path}
-                  className={({ isActive }) =>
-                    `px-3.5 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
-                      isActive
-                        ? 'text-white bg-cobalt-600/30 border border-cobalt-500/40 shadow-sm'
-                        : 'text-slate-300 hover:text-white hover:bg-cobalt-950/40'
-                    }`
-                  }
+                  className="group relative h-full flex items-center border-r last:border-r-0 border-swiss-ink/15 hover:bg-swiss-paper-2 transition-colors"
                 >
-                  {link.name}
+                  {inner}
                 </NavLink>
               );
             })}
           </nav>
 
-          {/* Right Action Buttons */}
-          <div className="hidden md:flex items-center space-x-3">
+          {/* Desktop Right Actions */}
+          <div className="hidden md:flex items-center gap-3 shrink-0">
             {isAuthenticated ? (
-              <div className="relative">
+              <div className="relative" ref={dropdownRef}>
                 <button
                   onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                  className="flex items-center space-x-2.5 px-3.5 py-2 rounded-xl bg-navy-850 border border-cobalt-500/30 text-slate-200 hover:border-cobalt-400 transition-all hover:shadow-glow-cobalt"
+                  className="flex items-center gap-2.5 px-3.5 py-2 border border-swiss-ink bg-swiss-paper-light hover:bg-swiss-ink hover:text-swiss-paper transition-colors group"
                 >
-                  <div className="w-7 h-7 rounded-lg bg-cobalt-600 flex items-center justify-center text-xs font-bold text-white uppercase">
+                  <span className="w-6 h-6 bg-swiss-cobalt text-swiss-paper font-index text-xs font-bold flex items-center justify-center uppercase">
                     {user?.name?.charAt(0) || 'U'}
-                  </div>
-                  <span className="text-sm font-medium max-w-[120px] truncate">{user?.name}</span>
-                  <ChevronDown className="w-4 h-4 text-slate-400" />
+                  </span>
+                  <span className="font-index text-[11px] font-semibold uppercase tracking-[0.1em] max-w-[120px] truncate">
+                    {user?.name?.split(' ')[0]}
+                  </span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      profileDropdownOpen ? 'rotate-180' : ''
+                    }`}
+                  />
                 </button>
 
-                {/* Dropdown Menu */}
-                {profileDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-navy-850 border border-cobalt-500/30 shadow-2xl p-2 z-50 backdrop-blur-xl animate-in fade-in slide-in-from-top-2">
-                    <div className="px-3 py-2 border-b border-cobalt-500/20 mb-1">
-                      <p className="text-xs text-slate-400">Signed in as</p>
-                      <p className="text-sm font-semibold text-white truncate">{user?.email}</p>
-                      <span className="inline-block mt-1 text-[10px] uppercase font-mono px-2 py-0.5 rounded-full bg-cobalt-950 text-electric-cyan border border-cobalt-600/30">
-                        {user?.role === 'admin' ? 'Fest Administrator' : 'Participant'}
-                      </span>
-                    </div>
-
-                    <Link
-                      to="/dashboard"
-                      className="flex items-center space-x-2.5 px-3 py-2 text-sm text-slate-300 hover:text-white hover:bg-cobalt-900/40 rounded-xl transition-colors"
+                <AnimatePresence>
+                  {profileDropdownOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: 4 }}
+                      transition={{ duration: 0.18, ease: SWISS_EASE }}
+                      className="absolute right-0 mt-2 w-60 bg-swiss-paper-light border border-swiss-ink shadow-brutal-ink z-50"
                     >
-                      <LayoutDashboard className="w-4 h-4 text-cobalt-400" />
+                      <div className="p-3.5 border-b border-swiss-ink">
+                        <p className="font-index text-[10px] uppercase tracking-[0.16em] text-swiss-subtle">
+                          {user?.role === 'admin' ? 'Administrator' : 'Delegate Pass'}
+                        </p>
+                        <p className="text-sm font-semibold text-swiss-ink truncate mt-0.5">
+                          {user?.email}
+                        </p>
+                      </div>
+
+                      <div className="py-1">
+                        <Link
+                          to="/dashboard"
+                          className="flex items-center gap-2.5 px-3.5 py-2.5 font-index text-[11px] font-semibold uppercase tracking-[0.1em] text-swiss-ink hover:bg-swiss-cobalt hover:text-swiss-paper transition-colors"
+                        >
+                          <LayoutDashboard className="w-3.5 h-3.5" />
+                          <span>My Dashboard</span>
+                        </Link>
+                        <Link
+                          to="/dashboard?tab=events"
+                          className="flex items-center gap-2.5 px-3.5 py-2.5 font-index text-[11px] font-semibold uppercase tracking-[0.1em] text-swiss-ink hover:bg-swiss-cobalt hover:text-swiss-paper transition-colors"
+                        >
+                          <Ticket className="w-3.5 h-3.5" />
+                          <span>My Passes</span>
+                        </Link>
+                        {isAdmin && (
+                          <Link
+                            to="/admin"
+                            className="flex items-center gap-2.5 px-3.5 py-2.5 font-index text-[11px] font-semibold uppercase tracking-[0.1em] text-swiss-cobalt hover:bg-swiss-ink hover:text-swiss-acid transition-colors"
+                          >
+                            <ShieldAlert className="w-3.5 h-3.5" />
+                            <span>Admin Console</span>
+                          </Link>
+                        )}
+                      </div>
+
+                      <div className="border-t border-swiss-ink">
+                        <button
+                          onClick={handleLogout}
+                          className="w-full flex items-center gap-2.5 px-3.5 py-2.5 font-index text-[11px] font-semibold uppercase tracking-[0.1em] text-swiss-signal hover:bg-swiss-signal hover:text-swiss-paper transition-colors"
+                        >
+                          <LogOut className="w-3.5 h-3.5" />
+                          <span>Sign Out</span>
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="px-4 py-2.5 font-index text-[11px] font-semibold uppercase tracking-[0.14em] text-swiss-ink hover:text-swiss-cobalt transition-colors"
+                >
+                  Log In
+                </Link>
+                <Link
+                  to="/signup"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 bg-swiss-ink text-swiss-paper font-index text-[11px] font-semibold uppercase tracking-[0.14em] border border-swiss-ink hover:bg-swiss-cobalt hover:border-swiss-cobalt transition-colors"
+                >
+                  <span>Get Pass</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Link>
+              </>
+            )}
+          </div>
+
+          {/* Mobile Menu Toggle */}
+          <button
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="md:hidden w-11 h-11 flex items-center justify-center border border-swiss-ink bg-swiss-paper-light text-swiss-ink active:bg-swiss-ink active:text-swiss-paper transition-colors"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+      </header>
+
+      {/* Mobile Full-Height Swiss Poster Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -16 }}
+            transition={{ duration: 0.26, ease: SWISS_EASE }}
+            className="fixed inset-x-0 top-[68px] bottom-0 z-30 md:hidden bg-swiss-paper border-t border-swiss-ink flex flex-col justify-between overflow-y-auto"
+          >
+            <div className="divide-y divide-swiss-ink border-b border-swiss-ink">
+              {navLinks.map((link, idx) => {
+                const isHash = link.path.startsWith('/#');
+                const active = isRouteActive(link.path);
+                const rowContent = (
+                  <motion.div
+                    initial={{ opacity: 0, x: -16 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: idx * 0.045, duration: 0.28, ease: SWISS_EASE }}
+                    className={`flex items-baseline justify-between px-6 py-6 ${
+                      active ? 'bg-swiss-cobalt text-swiss-paper' : 'text-swiss-ink'
+                    }`}
+                  >
+                    <span className="font-poster font-black text-4xl uppercase tracking-[-0.03em]">
+                      {link.name}
+                    </span>
+                    <span
+                      className={`font-index text-xs tracking-[0.18em] ${
+                        active ? 'text-swiss-paper/80' : 'text-swiss-subtle'
+                      }`}
+                    >
+                      /{link.short}
+                    </span>
+                  </motion.div>
+                );
+
+                return isHash ? (
+                  <Link key={link.name} to={link.path} onClick={() => setMobileMenuOpen(false)}>
+                    {rowContent}
+                  </Link>
+                ) : (
+                  <NavLink key={link.name} to={link.path}>
+                    {rowContent}
+                  </NavLink>
+                );
+              })}
+            </div>
+
+            <div className="p-6 space-y-4 bg-swiss-paper-2">
+              {isAuthenticated ? (
+                <div className="space-y-3">
+                  <div className="pb-3 border-b border-swiss-ink/20">
+                    <p className="font-index text-[10px] uppercase tracking-[0.18em] text-swiss-subtle">
+                      Signed in as
+                    </p>
+                    <p className="font-poster font-bold text-lg text-swiss-ink mt-0.5">
+                      {user?.name}
+                    </p>
+                    <p className="font-index text-xs text-swiss-muted">{user?.email}</p>
+                  </div>
+                  <div className="grid grid-cols-1 gap-2">
+                    <Link to="/dashboard" className="btn-ink w-full">
+                      <LayoutDashboard className="w-4 h-4" />
                       <span>My Dashboard</span>
                     </Link>
-
-                    <Link
-                      to="/dashboard?tab=events"
-                      className="flex items-center space-x-2.5 px-3 py-2 text-sm text-slate-300 hover:text-white hover:bg-cobalt-900/40 rounded-xl transition-colors"
-                    >
-                      <Ticket className="w-4 h-4 text-electric-cyan" />
-                      <span>My Registrations</span>
-                    </Link>
-
                     {isAdmin && (
-                      <Link
-                        to="/admin"
-                        className="flex items-center space-x-2.5 px-3 py-2 text-sm text-amber-300 hover:text-amber-200 hover:bg-amber-950/40 rounded-xl transition-colors"
-                      >
-                        <ShieldAlert className="w-4 h-4 text-amber-400" />
+                      <Link to="/admin" className="btn-cobalt w-full">
+                        <ShieldAlert className="w-4 h-4" />
                         <span>Admin Console</span>
                       </Link>
                     )}
-
-                    <div className="border-t border-cobalt-500/20 mt-1 pt-1">
-                      <button
-                        onClick={handleLogout}
-                        className="w-full flex items-center space-x-2.5 px-3 py-2 text-sm text-rose-400 hover:text-rose-300 hover:bg-rose-950/40 rounded-xl transition-colors"
-                      >
-                        <LogOut className="w-4 h-4" />
-                        <span>Sign Out</span>
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="flex items-center space-x-3">
-                <Link
-                  to="/login"
-                  className="px-4 py-2 text-sm font-semibold text-slate-300 hover:text-white transition-colors"
-                >
-                  Log In
-                </Link>
-                <Link
-                  to="/signup"
-                  className="px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-cobalt-600 to-cobalt-700 hover:from-cobalt-500 hover:to-cobalt-600 rounded-xl shadow-glow-cobalt hover:shadow-lg transition-all duration-200 transform hover:-translate-y-0.5"
-                >
-                  Register Now
-                </Link>
-              </div>
-            )}
-          </div>
-
-          {/* Mobile Menu Button */}
-          <div className="md:hidden flex items-center">
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl bg-navy-850 border border-cobalt-500/30 text-slate-300 hover:text-white"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-navy-900/95 border-b border-cobalt-500/30 backdrop-blur-2xl px-4 pt-3 pb-6 space-y-3 animate-in slide-in-from-top-4">
-          <div className="flex flex-col space-y-1">
-            {navLinks.map((link) => {
-              const isHash = link.path.startsWith('/#');
-              if (isHash) {
-                return (
-                  <a
-                    key={link.name}
-                    href={link.path}
-                    className="px-4 py-2.5 text-base font-medium text-slate-200 hover:bg-cobalt-950/50 rounded-xl"
-                  >
-                    {link.name}
-                  </a>
-                );
-              }
-              return (
-                <NavLink
-                  key={link.name}
-                  to={link.path}
-                  className={({ isActive }) =>
-                    `px-4 py-2.5 text-base font-medium rounded-xl ${
-                      isActive ? 'bg-cobalt-600/30 text-white font-semibold' : 'text-slate-200'
-                    }`
-                  }
-                >
-                  {link.name}
-                </NavLink>
-              );
-            })}
-          </div>
-
-          <div className="pt-3 border-t border-cobalt-500/20">
-            {isAuthenticated ? (
-              <div className="space-y-2">
-                <div className="px-3 py-2 bg-navy-850 rounded-xl border border-cobalt-500/20 flex items-center space-x-3">
-                  <div className="w-8 h-8 rounded-lg bg-cobalt-600 flex items-center justify-center font-bold text-white uppercase text-sm">
-                    {user?.name?.charAt(0)}
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-white">{user?.name}</p>
-                    <p className="text-xs text-slate-400">{user?.email}</p>
+                    <button
+                      onClick={handleLogout}
+                      className="btn-paper-outline w-full text-swiss-signal border-swiss-signal hover:bg-swiss-signal hover:text-swiss-paper"
+                    >
+                      <LogOut className="w-4 h-4" />
+                      <span>Sign Out</span>
+                    </button>
                   </div>
                 </div>
-
-                <Link
-                  to="/dashboard"
-                  className="flex items-center space-x-2 px-4 py-2.5 text-slate-200 hover:bg-cobalt-950/50 rounded-xl"
-                >
-                  <LayoutDashboard className="w-5 h-5 text-cobalt-400" />
-                  <span>My Dashboard</span>
-                </Link>
-
-                {isAdmin && (
-                  <Link
-                    to="/admin"
-                    className="flex items-center space-x-2 px-4 py-2.5 text-amber-300 hover:bg-amber-950/50 rounded-xl"
-                  >
-                    <ShieldAlert className="w-5 h-5 text-amber-400" />
-                    <span>Admin Panel</span>
+              ) : (
+                <div className="grid grid-cols-2 gap-3">
+                  <Link to="/login" className="btn-paper-outline w-full">
+                    Log In
                   </Link>
-                )}
+                  <Link to="/signup" className="btn-cobalt w-full">
+                    Get Pass
+                  </Link>
+                </div>
+              )}
 
-                <button
-                  onClick={handleLogout}
-                  className="w-full flex items-center space-x-2 px-4 py-2.5 text-rose-400 hover:bg-rose-950/50 rounded-xl"
-                >
-                  <LogOut className="w-5 h-5" />
-                  <span>Sign Out</span>
-                </button>
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <Link
-                  to="/login"
-                  className="w-full text-center py-2.5 rounded-xl border border-cobalt-500/40 text-slate-200 font-semibold"
-                >
-                  Log In
-                </Link>
-                <Link
-                  to="/signup"
-                  className="w-full text-center py-2.5 rounded-xl bg-cobalt-600 text-white font-semibold shadow-glow-cobalt"
-                >
-                  Register
-                </Link>
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-    </header>
+              <p className="font-index text-[10px] uppercase tracking-[0.18em] text-swiss-subtle pt-2">
+                Royal Crest Campus · Nov 20–22, 2026
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 

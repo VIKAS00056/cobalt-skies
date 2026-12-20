@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { CheckCircle2, AlertCircle, Info, AlertTriangle, X } from 'lucide-react';
+import { SWISS_EASE } from '../components/motion/MotionPrimitives';
 
 const NotificationContext = createContext(null);
 
@@ -10,58 +12,76 @@ export const NotificationProvider = ({ children }) => {
     setToasts((prev) => prev.filter((toast) => toast.id !== id));
   }, []);
 
-  const showToast = useCallback((message, type = 'info', duration = 4000) => {
-    const id = Date.now() + Math.random().toString();
-    const newToast = { id, message, type, duration };
+  const showToast = useCallback(
+    (message, type = 'info', duration = 4200) => {
+      const id = Date.now() + Math.random().toString();
+      const newToast = { id, message, type, duration };
 
-    setToasts((prev) => [...prev, newToast]);
+      setToasts((prev) => [...prev, newToast]);
 
-    if (duration > 0) {
-      setTimeout(() => {
-        removeToast(id);
-      }, duration);
-    }
-  }, [removeToast]);
+      if (duration > 0) {
+        setTimeout(() => {
+          removeToast(id);
+        }, duration);
+      }
+    },
+    [removeToast]
+  );
 
   return (
     <NotificationContext.Provider value={{ showToast, removeToast }}>
       {children}
-      {/* Toast container */}
-      <div className="fixed bottom-5 right-5 z-50 flex flex-col space-y-3 max-w-md w-full px-4 pointer-events-none">
-        {toasts.map((toast) => {
-          const isSuccess = toast.type === 'success';
-          const isError = toast.type === 'error';
-          const isWarning = toast.type === 'warning';
+      {/* Swiss Neo-Brutalist Toast Stack */}
+      <div className="fixed bottom-5 right-5 z-[60] flex flex-col gap-3 max-w-sm w-[calc(100vw-2.5rem)] pointer-events-none">
+        <AnimatePresence>
+          {toasts.map((toast) => {
+            const isSuccess = toast.type === 'success';
+            const isError = toast.type === 'error';
+            const isWarning = toast.type === 'warning';
 
-          return (
-            <div
-              key={toast.id}
-              className={`pointer-events-auto flex items-start space-x-3 p-4 rounded-xl border shadow-xl backdrop-blur-md transition-all duration-300 animate-in fade-in slide-in-from-bottom-3 ${
-                isSuccess
-                  ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200 shadow-emerald-950/40'
-                  : isError
-                  ? 'bg-rose-950/90 border-rose-500/40 text-rose-200 shadow-rose-950/40'
-                  : isWarning
-                  ? 'bg-amber-950/90 border-amber-500/40 text-amber-200 shadow-amber-950/40'
-                  : 'bg-navy-850/95 border-cobalt-500/40 text-slate-100 shadow-cobalt-950/40'
-              }`}
-            >
-              <div className="flex-shrink-0 mt-0.5">
-                {isSuccess && <CheckCircle2 className="w-5 h-5 text-emerald-400" />}
-                {isError && <AlertCircle className="w-5 h-5 text-rose-400" />}
-                {isWarning && <AlertTriangle className="w-5 h-5 text-amber-400" />}
-                {!isSuccess && !isError && !isWarning && <Info className="w-5 h-5 text-cobalt-400" />}
-              </div>
-              <div className="flex-1 text-sm font-medium leading-relaxed">{toast.message}</div>
-              <button
-                onClick={() => removeToast(toast.id)}
-                className="flex-shrink-0 text-slate-400 hover:text-slate-200 transition-colors"
+            const stripeClass = isSuccess
+              ? 'bg-swiss-acid'
+              : isError
+              ? 'bg-swiss-signal'
+              : isWarning
+              ? 'bg-amber-400'
+              : 'bg-swiss-cobalt';
+
+            return (
+              <motion.div
+                key={toast.id}
+                layout
+                initial={{ opacity: 0, y: 24, x: 0 }}
+                animate={{ opacity: 1, y: 0, x: 0 }}
+                exit={{ opacity: 0, x: 40 }}
+                transition={{ duration: 0.28, ease: SWISS_EASE }}
+                className="pointer-events-auto flex items-stretch bg-swiss-ink text-swiss-paper border border-swiss-ink shadow-brutal-cobalt"
               >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          );
-        })}
+                <div className={`w-1.5 shrink-0 ${stripeClass}`} />
+                <div className="flex items-start gap-3 p-4 flex-1">
+                  <div className="shrink-0 mt-0.5">
+                    {isSuccess && <CheckCircle2 className="w-4 h-4 text-swiss-acid" />}
+                    {isError && <AlertCircle className="w-4 h-4 text-swiss-signal" />}
+                    {isWarning && <AlertTriangle className="w-4 h-4 text-amber-400" />}
+                    {!isSuccess && !isError && !isWarning && (
+                      <Info className="w-4 h-4 text-swiss-cobalt" />
+                    )}
+                  </div>
+                  <div className="flex-1 text-xs font-ui font-medium leading-relaxed tracking-wide">
+                    {toast.message}
+                  </div>
+                  <button
+                    onClick={() => removeToast(toast.id)}
+                    aria-label="Dismiss notification"
+                    className="shrink-0 text-swiss-paper/60 hover:text-swiss-paper transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </motion.div>
+            );
+          })}
+        </AnimatePresence>
       </div>
     </NotificationContext.Provider>
   );

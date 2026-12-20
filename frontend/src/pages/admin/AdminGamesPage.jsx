@@ -1,17 +1,7 @@
 import React, { useState, useEffect } from 'react';
+import { Plus, Search, Edit2, Trash2, X } from 'lucide-react';
 import { gameService } from '../../services/gameService';
 import { useNotification } from '../../context/NotificationContext';
-import {
-  Plus,
-  Search,
-  Edit2,
-  Trash2,
-  Gamepad2,
-  Monitor,
-  Users,
-  Trophy,
-  X,
-} from 'lucide-react';
 
 export const AdminGamesPage = () => {
   const [games, setGames] = useState([]);
@@ -70,7 +60,8 @@ export const AdminGamesPage = () => {
       category: 'Esports (PC)',
       shortDescription: '',
       description: '',
-      posterUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80',
+      posterUrl:
+        'https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&w=1200&q=80',
       fee: 150,
       isTeam: true,
       playersPerTeam: 5,
@@ -80,7 +71,8 @@ export const AdminGamesPage = () => {
       venue: 'Esports Arena Hall',
       platform: 'PC / Dedicated LAN',
       format: 'Double Elimination Tournament Bracket',
-      rules: '1. Strict anti-cheat monitoring\n2. Must report 15 mins prior to match\n3. Tournament marshal decisions are final',
+      rules:
+        '1. Strict anti-cheat monitoring\n2. Must report 15 mins prior to match\n3. Tournament marshal decisions are final',
       prizesFirst: '₹25,000 + Trophy',
       prizesSecond: '₹12,000',
       prizesThird: '₹6,000',
@@ -149,10 +141,10 @@ export const AdminGamesPage = () => {
     try {
       if (editingGame) {
         await gameService.update(editingGame._id, payload);
-        showToast('Tournament updated successfully!', 'success');
+        showToast('Tournament updated.', 'success');
       } else {
         await gameService.create(payload);
-        showToast('New tournament added successfully!', 'success');
+        showToast('New tournament added.', 'success');
       }
       setIsModalOpen(false);
       fetchGames();
@@ -164,10 +156,10 @@ export const AdminGamesPage = () => {
   };
 
   const handleDelete = async (id, title) => {
-    if (window.confirm(`Are you sure you want to permanently delete tournament: "${title}"?`)) {
+    if (window.confirm(`Permanently delete tournament "${title}"?`)) {
       try {
         await gameService.delete(id);
-        showToast('Tournament deleted successfully', 'success');
+        showToast('Tournament deleted.', 'success');
         fetchGames();
       } catch (err) {
         showToast('Failed to delete tournament', 'error');
@@ -178,7 +170,10 @@ export const AdminGamesPage = () => {
   const handleToggleRegistration = async (gm) => {
     try {
       await gameService.update(gm._id, { registrationOpen: !gm.registrationOpen });
-      showToast(`Slot registration ${!gm.registrationOpen ? 'opened' : 'closed'} for ${gm.title}`, 'info');
+      showToast(
+        `Slot registration ${!gm.registrationOpen ? 'opened' : 'closed'} for ${gm.title}`,
+        'info'
+      );
       fetchGames();
     } catch (err) {
       showToast('Failed to toggle status', 'error');
@@ -187,131 +182,142 @@ export const AdminGamesPage = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-swiss-ink">
         <div>
-          <h1 className="text-2xl font-black text-white font-display">Manage Esports & Games</h1>
-          <p className="text-xs text-slate-400">Manage tournament brackets, platforms, roster limits, and entry slots.</p>
+          <span className="swiss-kicker text-swiss-cobalt">03 / Arcade &amp; LAN CRUD</span>
+          <h1 className="mt-1.5 font-poster font-black uppercase tracking-[-0.04em] text-3xl sm:text-4xl text-swiss-ink">
+            Manage Tournaments
+          </h1>
         </div>
 
-        <button
-          onClick={handleOpenCreate}
-          className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-electric-cyan hover:bg-cyan-400 text-black text-xs font-bold shadow-glow-cyan transition-colors"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Add New Game</span>
+        <button onClick={handleOpenCreate} className="btn-ink py-3 px-5 self-start sm:self-auto">
+          <Plus className="w-4 h-4 text-swiss-acid" />
+          <span>New Game</span>
         </button>
       </div>
 
-      {/* Controls */}
-      <div className="flex flex-col sm:flex-row gap-3">
-        <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-electric-cyan" />
+      {/* Toolbar */}
+      <div className="grid grid-cols-1 sm:grid-cols-12 border border-swiss-ink bg-swiss-paper-light divide-y sm:divide-y-0 sm:divide-x divide-swiss-ink">
+        <div className="sm:col-span-8 flex items-center">
+          <Search className="w-4 h-4 text-swiss-cobalt ml-4 shrink-0" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search tournaments, platforms, or venues..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl bg-navy-950 border border-electric-cyan/30 text-white text-xs placeholder-slate-500 focus:outline-none focus:border-electric-cyan"
+            className="w-full px-3 py-3 bg-transparent text-xs font-ui text-swiss-ink placeholder:text-swiss-subtle focus:outline-none"
           />
         </div>
         <select
           value={categoryFilter}
           onChange={(e) => setCategoryFilter(e.target.value)}
-          className="px-3 py-2 rounded-xl bg-navy-950 border border-electric-cyan/30 text-slate-300 text-xs focus:outline-none focus:border-electric-cyan"
+          className="sm:col-span-4 px-4 py-3 bg-transparent font-index text-[11px] font-semibold uppercase tracking-[0.12em] text-swiss-ink focus:outline-none"
         >
           <option value="All">All Categories</option>
           <option value="Esports (PC)">Esports (PC)</option>
           <option value="Mobile Gaming">Mobile Gaming</option>
           <option value="Console Battle">Console Battle</option>
-          <option value="Arcade & Carnival">Arcade & Carnival</option>
-          <option value="Board & Strategy">Board & Strategy</option>
+          <option value="Arcade & Carnival">Arcade &amp; Carnival</option>
+          <option value="Board & Strategy">Board &amp; Strategy</option>
         </select>
       </div>
 
       {/* Games Table */}
-      <div className="rounded-2xl bg-navy-950 border border-electric-cyan/25 overflow-hidden shadow-xl">
+      <div className="border border-swiss-ink bg-swiss-paper-light overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs text-slate-300 font-mono">
-            <thead className="bg-black border-b border-electric-cyan/20 text-electric-cyan uppercase text-[10px]">
+          <table className="w-full text-left text-xs min-w-[840px]">
+            <thead className="bg-swiss-ink text-swiss-acid font-index uppercase text-[10px] tracking-[0.14em]">
               <tr>
                 <th className="px-5 py-3.5">Tournament</th>
                 <th className="px-5 py-3.5">Category</th>
                 <th className="px-5 py-3.5">Platform</th>
                 <th className="px-5 py-3.5">Fee</th>
                 <th className="px-5 py-3.5">Roster</th>
-                <th className="px-5 py-3.5">Slots Filled</th>
-                <th className="px-5 py-3.5">Registration</th>
+                <th className="px-5 py-3.5">Slots</th>
+                <th className="px-5 py-3.5">Status</th>
                 <th className="px-5 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-electric-cyan/10">
+            <tbody className="divide-y divide-swiss-ink/15">
               {loading ? (
                 <tr>
-                  <td colSpan="8" className="px-5 py-8 text-center text-slate-500">
+                  <td colSpan="8" className="px-5 py-10 text-center font-index text-xs uppercase text-swiss-muted">
                     Loading tournaments...
                   </td>
                 </tr>
               ) : games.length > 0 ? (
                 games.map((gm) => (
-                  <tr key={gm._id} className="hover:bg-navy-900/40 transition-colors">
-                    <td className="px-5 py-3.5 flex items-center space-x-3 font-sans">
-                      <img
-                        src={gm.posterUrl}
-                        alt={gm.title}
-                        className="w-10 h-10 rounded-lg object-cover bg-black flex-shrink-0"
-                      />
-                      <div>
-                        <span className="font-bold text-white block">{gm.title}</span>
-                        <span className="text-[10px] text-slate-400 font-mono">{gm.venue}</span>
+                  <tr key={gm._id} className="hover:bg-swiss-paper-2 transition-colors">
+                    <td className="px-5 py-3.5">
+                      <div className="flex items-center gap-3">
+                        <img
+                          src={gm.posterUrl}
+                          alt={gm.title}
+                          className="w-11 h-11 object-cover border border-swiss-ink shrink-0"
+                        />
+                        <div className="min-w-0">
+                          <span className="font-poster font-bold text-sm uppercase tracking-[-0.01em] text-swiss-ink block truncate">
+                            {gm.title}
+                          </span>
+                          <span className="font-index text-[10px] text-swiss-subtle block truncate">
+                            {gm.venue}
+                          </span>
+                        </div>
                       </div>
                     </td>
                     <td className="px-5 py-3.5">
-                      <span className="px-2 py-0.5 rounded text-[10px] bg-black border border-electric-cyan/30 text-electric-cyan">
+                      <span className="px-2 py-0.5 bg-swiss-ink text-swiss-acid font-index text-[10px] font-bold uppercase tracking-[0.1em]">
                         {gm.category}
                       </span>
                     </td>
-                    <td className="px-5 py-3.5 text-slate-300 text-[11px] truncate max-w-[140px]">
+                    <td className="px-5 py-3.5 font-index text-[11px] text-swiss-muted truncate max-w-[150px]">
                       {gm.platform}
                     </td>
-                    <td className="px-5 py-3.5 font-bold text-white">₹{gm.fee}</td>
-                    <td className="px-5 py-3.5">{gm.isTeam ? `${gm.playersPerTeam} Players` : 'Solo'}</td>
-                    <td className="px-5 py-3.5 font-bold text-electric-cyan">
+                    <td className="px-5 py-3.5 font-index font-bold text-swiss-ink tabular-nums">
+                      ₹{gm.fee}
+                    </td>
+                    <td className="px-5 py-3.5 font-index text-[11px] text-swiss-muted">
+                      {gm.isTeam ? `${gm.playersPerTeam} Players` : 'Solo'}
+                    </td>
+                    <td className="px-5 py-3.5 font-index font-bold text-swiss-cobalt tabular-nums">
                       {gm.currentSlotsFilled || 0} / {gm.maxSlots}
                     </td>
                     <td className="px-5 py-3.5">
                       <button
                         onClick={() => handleToggleRegistration(gm)}
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase transition-colors ${
+                        className={`px-2.5 py-1 font-index text-[10px] font-bold uppercase tracking-[0.12em] border border-swiss-ink transition-colors ${
                           gm.registrationOpen
-                            ? 'bg-emerald-950 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-900'
-                            : 'bg-rose-950 text-rose-300 border border-rose-500/30 hover:bg-rose-900'
+                            ? 'bg-swiss-acid text-swiss-ink hover:bg-swiss-ink hover:text-swiss-acid'
+                            : 'bg-swiss-paper-2 text-swiss-signal hover:bg-swiss-signal hover:text-swiss-paper'
                         }`}
                       >
                         {gm.registrationOpen ? 'Open' : 'Full'}
                       </button>
                     </td>
-                    <td className="px-5 py-3.5 text-right space-x-2">
-                      <button
-                        onClick={() => handleOpenEdit(gm)}
-                        className="p-1.5 rounded-lg bg-black hover:bg-navy-800 text-electric-cyan transition-colors"
-                        title="Edit Game"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={() => handleDelete(gm._id, gm.title)}
-                        className="p-1.5 rounded-lg bg-black hover:bg-rose-950 text-rose-400 transition-colors"
-                        title="Delete Game"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                    <td className="px-5 py-3.5 text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          onClick={() => handleOpenEdit(gm)}
+                          aria-label={`Edit ${gm.title}`}
+                          className="p-2 border border-swiss-ink bg-swiss-paper hover:bg-swiss-cobalt hover:text-swiss-paper hover:border-swiss-cobalt transition-colors"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(gm._id, gm.title)}
+                          aria-label={`Delete ${gm.title}`}
+                          className="p-2 border border-swiss-ink bg-swiss-paper text-swiss-signal hover:bg-swiss-signal hover:text-swiss-paper hover:border-swiss-signal transition-colors"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
               ) : (
                 <tr>
-                  <td colSpan="8" className="px-5 py-8 text-center text-slate-500 font-sans">
-                    No games found.
+                  <td colSpan="8" className="px-5 py-10 text-center text-sm text-swiss-muted">
+                    No tournaments found.
                   </td>
                 </tr>
               )}
@@ -320,119 +326,151 @@ export const AdminGamesPage = () => {
         </div>
       </div>
 
-      {/* Modal Form */}
+      {/* Create / Edit Modal */}
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 font-sans">
-          <div className="relative w-full max-w-2xl rounded-2xl bg-navy-950 border border-electric-cyan/40 shadow-2xl p-6 overflow-hidden my-6">
-            <div className="flex justify-between items-center mb-4 pb-3 border-b border-electric-cyan/20">
-              <h3 className="text-base font-bold text-white font-display uppercase tracking-wider">
+        <div
+          onClick={() => setIsModalOpen(false)}
+          className="fixed inset-0 z-[70] bg-swiss-ink/80 flex items-center justify-center p-3 sm:p-6 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-2xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] flex flex-col bg-swiss-paper-light border border-swiss-ink shadow-brutal-acid overflow-hidden"
+          >
+            <div className="shrink-0 px-5 sm:px-6 py-3.5 bg-swiss-ink text-swiss-paper flex items-center justify-between gap-3">
+              <h3 className="font-index text-[11px] font-bold uppercase tracking-[0.18em] text-swiss-acid">
                 {editingGame ? 'Edit Tournament' : 'Add Tournament Arena'}
               </h3>
-              <button onClick={() => setIsModalOpen(false)} className="text-slate-400 hover:text-white">
-                <X className="w-5 h-5" />
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(false)}
+                aria-label="Close modal"
+                className="inline-flex items-center gap-1 px-2.5 py-1 border border-swiss-paper/35 text-swiss-paper font-index text-[10px] font-bold uppercase tracking-[0.14em] hover:bg-swiss-signal hover:border-swiss-signal transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Close</span>
               </button>
             </div>
 
-            <form onSubmit={handleSubmitForm} className="space-y-4 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+            <form
+              onSubmit={handleSubmitForm}
+              className="p-6 space-y-4 text-xs flex-1 overflow-y-auto"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-slate-300 font-semibold block mb-1">Game Title *</label>
+                  <label className="block font-index text-[10px] font-bold uppercase tracking-[0.14em] mb-1">
+                    Game Title *
+                  </label>
                   <input
                     type="text"
                     required
                     value={formData.title}
                     onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black border border-electric-cyan/30 text-white focus:outline-none focus:border-electric-cyan font-mono"
+                    className="swiss-input py-2.5 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-300 font-semibold block mb-1">Category *</label>
+                  <label className="block font-index text-[10px] font-bold uppercase tracking-[0.14em] mb-1">
+                    Category *
+                  </label>
                   <select
                     value={formData.category}
                     onChange={(e) => setFormData({ ...formData, category: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black border border-electric-cyan/30 text-white focus:outline-none focus:border-electric-cyan font-mono"
+                    className="swiss-input py-2.5 text-xs"
                   >
                     <option value="Esports (PC)">Esports (PC)</option>
                     <option value="Mobile Gaming">Mobile Gaming</option>
                     <option value="Console Battle">Console Battle</option>
-                    <option value="Arcade & Carnival">Arcade & Carnival</option>
-                    <option value="Board & Strategy">Board & Strategy</option>
+                    <option value="Arcade & Carnival">Arcade &amp; Carnival</option>
+                    <option value="Board & Strategy">Board &amp; Strategy</option>
                   </select>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="text-slate-300 font-semibold block mb-1">Platform Specs *</label>
+                  <label className="block font-index text-[10px] font-bold uppercase tracking-[0.14em] mb-1">
+                    Platform Specs *
+                  </label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. PC / LAN 240Hz"
                     value={formData.platform}
                     onChange={(e) => setFormData({ ...formData, platform: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black border border-electric-cyan/30 text-white focus:outline-none focus:border-electric-cyan font-mono"
+                    className="swiss-input py-2.5 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-300 font-semibold block mb-1">Poster Image URL *</label>
+                  <label className="block font-index text-[10px] font-bold uppercase tracking-[0.14em] mb-1">
+                    Poster Image URL *
+                  </label>
                   <input
                     type="url"
                     required
                     value={formData.posterUrl}
                     onChange={(e) => setFormData({ ...formData, posterUrl: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black border border-electric-cyan/30 text-white focus:outline-none focus:border-electric-cyan"
+                    className="swiss-input py-2.5 text-xs"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-slate-300 font-semibold block mb-1">Tournament Format *</label>
+                <label className="block font-index text-[10px] font-bold uppercase tracking-[0.14em] mb-1">
+                  Tournament Format *
+                </label>
                 <input
                   type="text"
                   required
-                  placeholder="e.g. Double Elimination Tournament Bracket"
                   value={formData.format}
                   onChange={(e) => setFormData({ ...formData, format: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-black border border-electric-cyan/30 text-white focus:outline-none focus:border-electric-cyan font-mono"
+                  className="swiss-input py-2.5 text-xs"
                 />
               </div>
 
               <div>
-                <label className="text-slate-300 font-semibold block mb-1">Short Description *</label>
+                <label className="block font-index text-[10px] font-bold uppercase tracking-[0.14em] mb-1">
+                  Short Description *
+                </label>
                 <input
                   type="text"
                   required
                   value={formData.shortDescription}
                   onChange={(e) => setFormData({ ...formData, shortDescription: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-black border border-electric-cyan/30 text-white focus:outline-none focus:border-electric-cyan"
+                  className="swiss-input py-2.5 text-xs"
                 />
               </div>
 
               <div>
-                <label className="text-slate-300 font-semibold block mb-1">Detailed Description *</label>
+                <label className="block font-index text-[10px] font-bold uppercase tracking-[0.14em] mb-1">
+                  Detailed Description *
+                </label>
                 <textarea
                   rows="3"
                   required
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-black border border-electric-cyan/30 text-white focus:outline-none focus:border-electric-cyan"
-                ></textarea>
+                  className="swiss-input py-2.5 text-xs"
+                />
               </div>
 
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="text-slate-300 font-semibold block mb-1">Entry Fee (₹) *</label>
+                  <label className="block font-index text-[10px] font-bold uppercase tracking-[0.14em] mb-1">
+                    Fee (₹) *
+                  </label>
                   <input
                     type="number"
                     min="0"
                     required
                     value={formData.fee}
                     onChange={(e) => setFormData({ ...formData, fee: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black border border-electric-cyan/30 text-white font-mono"
+                    className="swiss-input py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-300 font-semibold block mb-1">Roster Size *</label>
+                  <label className="block font-index text-[10px] font-bold uppercase tracking-[0.14em] mb-1">
+                    Roster *
+                  </label>
                   <input
                     type="number"
                     min="1"
@@ -440,85 +478,131 @@ export const AdminGamesPage = () => {
                     required
                     value={formData.playersPerTeam}
                     onChange={(e) => setFormData({ ...formData, playersPerTeam: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black border border-electric-cyan/30 text-white font-mono"
+                    className="swiss-input py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-300 font-semibold block mb-1">Max Slots *</label>
+                  <label className="block font-index text-[10px] font-bold uppercase tracking-[0.14em] mb-1">
+                    Max Slots *
+                  </label>
                   <input
                     type="number"
                     min="2"
                     required
                     value={formData.maxSlots}
                     onChange={(e) => setFormData({ ...formData, maxSlots: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black border border-electric-cyan/30 text-white font-mono"
+                    className="swiss-input py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-300 font-semibold block mb-1">Venue *</label>
+                  <label className="block font-index text-[10px] font-bold uppercase tracking-[0.14em] mb-1">
+                    Venue *
+                  </label>
                   <input
                     type="text"
                     required
                     value={formData.venue}
                     onChange={(e) => setFormData({ ...formData, venue: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black border border-electric-cyan/30 text-white"
+                    className="swiss-input py-2 text-xs"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="text-slate-300 font-semibold block mb-1">Rules (One per line)</label>
+                <label className="block font-index text-[10px] font-bold uppercase tracking-[0.14em] mb-1">
+                  Rules (One per line)
+                </label>
                 <textarea
                   rows="3"
                   value={formData.rules}
                   onChange={(e) => setFormData({ ...formData, rules: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-black border border-electric-cyan/30 text-white focus:outline-none focus:border-electric-cyan"
-                ></textarea>
+                  className="swiss-input py-2.5 text-xs"
+                />
               </div>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="text-slate-400 block mb-1">Champion Prize</label>
+                  <label className="block font-index text-[10px] font-semibold uppercase text-swiss-subtle mb-1">
+                    Champion Prize
+                  </label>
                   <input
                     type="text"
                     value={formData.prizesFirst}
                     onChange={(e) => setFormData({ ...formData, prizesFirst: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black border border-electric-cyan/30 text-white"
+                    className="swiss-input py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-400 block mb-1">Runner Up</label>
+                  <label className="block font-index text-[10px] font-semibold uppercase text-swiss-subtle mb-1">
+                    Runner Up
+                  </label>
                   <input
                     type="text"
                     value={formData.prizesSecond}
                     onChange={(e) => setFormData({ ...formData, prizesSecond: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black border border-electric-cyan/30 text-white"
+                    className="swiss-input py-2 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="text-slate-400 block mb-1">3rd Prize</label>
+                  <label className="block font-index text-[10px] font-semibold uppercase text-swiss-subtle mb-1">
+                    3rd Prize
+                  </label>
                   <input
                     type="text"
                     value={formData.prizesThird}
                     onChange={(e) => setFormData({ ...formData, prizesThird: e.target.value })}
-                    className="w-full px-2.5 py-1.5 rounded-lg bg-black border border-electric-cyan/30 text-white"
+                    className="swiss-input py-2 text-xs"
                   />
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-electric-cyan/20 flex justify-end space-x-2">
+              <div className="flex flex-wrap items-center gap-6 pt-1">
+                <label className="inline-flex items-center gap-2 cursor-pointer font-index text-[11px] font-semibold uppercase">
+                  <input
+                    type="checkbox"
+                    checked={formData.isTeam}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        isTeam: e.target.checked,
+                        playersPerTeam: e.target.checked ? Math.max(2, Number(formData.playersPerTeam)) : 1,
+                      })
+                    }
+                    className="w-4 h-4 accent-swiss-cobalt"
+                  />
+                  <span>Team / Squad Bracket</span>
+                </label>
+                <label className="inline-flex items-center gap-2 cursor-pointer font-index text-[11px] font-semibold uppercase">
+                  <input
+                    type="checkbox"
+                    checked={formData.registrationOpen}
+                    onChange={(e) =>
+                      setFormData({ ...formData, registrationOpen: e.target.checked })
+                    }
+                    className="w-4 h-4 accent-swiss-cobalt"
+                  />
+                  <span>Registration Open</span>
+                </label>
+                <label className="inline-flex items-center gap-2 cursor-pointer font-index text-[11px] font-semibold uppercase text-swiss-cobalt">
+                  <input
+                    type="checkbox"
+                    checked={formData.isFeatured}
+                    onChange={(e) => setFormData({ ...formData, isFeatured: e.target.checked })}
+                    className="w-4 h-4 accent-swiss-cobalt"
+                  />
+                  <span>Featured on Home</span>
+                </label>
+              </div>
+
+              <div className="pt-4 border-t border-swiss-ink/20 flex justify-end gap-3">
                 <button
                   type="button"
                   onClick={() => setIsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-black border border-slate-700 text-slate-300 font-semibold"
+                  className="btn-paper-outline py-2.5 px-5"
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  disabled={formLoading}
-                  className="px-5 py-2 rounded-xl bg-electric-cyan text-black font-bold shadow-glow-cyan"
-                >
+                <button type="submit" disabled={formLoading} className="btn-ink py-2.5 px-6">
                   {formLoading ? 'Saving...' : editingGame ? 'Update Game' : 'Publish Game'}
                 </button>
               </div>

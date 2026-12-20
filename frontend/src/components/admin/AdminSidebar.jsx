@@ -7,77 +7,121 @@ import {
   Ticket,
   CreditCard,
   Users,
-  ShieldCheck,
   ArrowLeft,
-  Sparkles,
+  X,
 } from 'lucide-react';
+import BrandMark from '../common/BrandMark';
 
-export const AdminSidebar = () => {
-  const links = [
-    { name: 'Overview', path: '/admin', icon: LayoutDashboard },
-    { name: 'Manage Events', path: '/admin/events', icon: CalendarDays },
-    { name: 'Manage Games', path: '/admin/games', icon: Gamepad2 },
-    { name: 'Registrations', path: '/admin/registrations', icon: Ticket },
-    { name: 'Payments Ledger', path: '/admin/payments', icon: CreditCard },
-    { name: 'User Accounts', path: '/admin/users', icon: Users },
-  ];
+const NAV_LINKS = [
+  { code: '01', name: 'Overview', path: '/admin', icon: LayoutDashboard },
+  { code: '02', name: 'Events', path: '/admin/events', icon: CalendarDays },
+  { code: '03', name: 'Games & LAN', path: '/admin/games', icon: Gamepad2 },
+  { code: '04', name: 'Registrations', path: '/admin/registrations', icon: Ticket },
+  { code: '05', name: 'Payments', path: '/admin/payments', icon: CreditCard },
+  { code: '06', name: 'Accounts', path: '/admin/users', icon: Users },
+];
 
-  return (
-    <aside className="w-64 bg-navy-950 border-r border-cobalt-500/20 flex flex-col justify-between p-4 min-h-screen">
-      <div className="space-y-6">
-        {/* Brand header */}
-        <div className="px-2 pt-2">
-          <Link to="/" className="flex items-center space-x-2.5">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-cobalt-600 to-electric-cyan flex items-center justify-center shadow-glow-cobalt">
-              <Sparkles className="w-4 h-4 text-white" />
-            </div>
-            <div>
-              <span className="text-sm font-black font-display text-white uppercase tracking-wider block">
-                COBALT<span className="text-electric-cyan">SKIES</span>
+export const AdminSidebar = ({ mobileOpen = false, onClose }) => {
+  const sidebarBody = (
+    <div className="flex flex-col justify-between h-full">
+      <div>
+        {/* Brand Header */}
+        <div className="px-5 h-16 flex items-center justify-between border-b border-swiss-paper/15">
+          <Link to="/" onClick={onClose} className="flex items-center gap-2.5">
+            <BrandMark size={28} inverted />
+            <div className="leading-none">
+              <span className="font-poster font-black text-sm uppercase tracking-[-0.03em] text-swiss-paper block">
+                Cobalt Skies
               </span>
-              <span className="text-[10px] font-mono text-amber-400 font-bold uppercase block -mt-1">
-                Admin Console
+              <span className="font-index text-[9px] font-bold uppercase tracking-[0.18em] text-swiss-acid block mt-0.5">
+                Admin Desk
               </span>
             </div>
           </Link>
+          {mobileOpen && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close sidebar"
+              className="lg:hidden p-1 text-swiss-paper/70 hover:text-swiss-acid"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
-        {/* Navigation list */}
-        <nav className="space-y-1">
-          {links.map((link) => {
+        {/* Indexed Navigation */}
+        <nav className="py-3 divide-y divide-swiss-paper/10">
+          {NAV_LINKS.map((link) => {
             const Icon = link.icon;
             return (
               <NavLink
                 key={link.name}
                 to={link.path}
                 end={link.path === '/admin'}
+                onClick={onClose}
                 className={({ isActive }) =>
-                  `flex items-center space-x-3 px-3.5 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                  `relative flex items-center justify-between px-5 py-3.5 font-index text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors ${
                     isActive
-                      ? 'bg-cobalt-600/30 text-white border border-cobalt-500/40 shadow-sm'
-                      : 'text-slate-400 hover:text-white hover:bg-navy-900'
+                      ? 'bg-swiss-cobalt text-swiss-paper'
+                      : 'text-swiss-paper/70 hover:text-swiss-paper hover:bg-swiss-paper/5'
                   }`
                 }
               >
-                <Icon className="w-4 h-4 text-cobalt-400" />
-                <span>{link.name}</span>
+                {({ isActive }) => (
+                  <>
+                    <span className="flex items-center gap-3">
+                      <Icon
+                        className={`w-4 h-4 ${isActive ? 'text-swiss-acid' : 'text-swiss-paper/50'}`}
+                      />
+                      <span>{link.name}</span>
+                    </span>
+                    <span
+                      className={`text-[10px] ${
+                        isActive ? 'text-swiss-acid' : 'text-swiss-paper/35'
+                      }`}
+                    >
+                      {link.code}
+                    </span>
+                  </>
+                )}
               </NavLink>
             );
           })}
         </nav>
       </div>
 
-      {/* Return to website */}
-      <div className="pt-4 border-t border-cobalt-500/20">
+      {/* Exit to Public Site */}
+      <div className="p-4 border-t border-swiss-paper/15">
         <Link
           to="/"
-          className="flex items-center space-x-2 px-3 py-2 text-xs font-semibold text-slate-400 hover:text-white rounded-xl hover:bg-navy-900 transition-colors"
+          onClick={onClose}
+          className="flex items-center justify-center gap-2 w-full py-3 px-4 border border-swiss-paper/25 font-index text-[10px] font-bold uppercase tracking-[0.16em] text-swiss-paper/80 hover:bg-swiss-acid hover:text-swiss-ink hover:border-swiss-acid transition-colors"
         >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Exit to Public Fest Site</span>
+          <ArrowLeft className="w-3.5 h-3.5" />
+          <span>Public Site</span>
         </Link>
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop Sticky Sidebar */}
+      <aside className="hidden lg:block w-64 shrink-0 bg-swiss-ink text-swiss-paper border-r border-swiss-ink sticky top-0 h-screen">
+        {sidebarBody}
+      </aside>
+
+      {/* Mobile Drawer Sidebar */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div className="fixed inset-0 bg-swiss-ink/70" onClick={onClose} />
+          <aside className="relative z-10 w-64 max-w-[82vw] bg-swiss-ink text-swiss-paper h-full border-r border-swiss-paper/20">
+            {sidebarBody}
+          </aside>
+        </div>
+      )}
+    </>
   );
 };
 

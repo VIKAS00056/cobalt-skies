@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Eye, EyeOff, ArrowRight, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useNotification } from '../context/NotificationContext';
 import { authService } from '../services/authService';
-import { Sparkles, Mail, Lock, Eye, EyeOff, ArrowRight, ShieldCheck, UserCheck } from 'lucide-react';
+import BrandMark from '../components/common/BrandMark';
+import { MaskReveal, SWISS_EASE } from '../components/motion/MotionPrimitives';
 
 export const LoginPage = () => {
   const [email, setEmail] = useState('');
@@ -32,7 +36,7 @@ export const LoginPage = () => {
     setLoading(true);
     try {
       const userData = await login(email, password);
-      showToast(`Welcome back, ${userData.name}!`, 'success');
+      showToast(`Welcome back, ${userData.name}.`, 'success');
       navigate(userData.role === 'admin' ? '/admin' : from, { replace: true });
     } catch (error) {
       showToast(error.message || 'Invalid email or password', 'error');
@@ -50,7 +54,7 @@ export const LoginPage = () => {
     setForgotLoading(true);
     try {
       const res = await authService.forgotPassword(forgotEmail);
-      showToast(res.message || 'Reset instructions sent!', 'info');
+      showToast(res.message || 'Reset instructions sent.', 'info');
       setForgotModalOpen(false);
     } catch (err) {
       showToast(err.message || 'Error processing request', 'error');
@@ -59,7 +63,6 @@ export const LoginPage = () => {
     }
   };
 
-  // Quick fill helper for reviewers
   const handleQuickFill = (type) => {
     if (type === 'admin') {
       setEmail('admin@cobaltskies.com');
@@ -71,179 +74,236 @@ export const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-[85vh] flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8 relative">
-      {/* Background ambient orbs */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-cobalt-600/15 blur-[120px] rounded-full pointer-events-none"></div>
+    <div className="bg-swiss-paper text-swiss-ink min-h-[85vh] border-b border-swiss-ink">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-16 lg:py-20">
+        <div className="grid grid-cols-1 lg:grid-cols-12 border border-swiss-ink shadow-brutal-ink-lg overflow-hidden">
+          {/* Left Cobalt Poster Column */}
+          <div className="lg:col-span-5 bg-swiss-cobalt text-swiss-paper p-8 sm:p-10 lg:p-12 flex flex-col justify-between gap-12 border-b lg:border-b-0 lg:border-r border-swiss-ink">
+            <Link to="/" className="inline-flex items-center gap-3 self-start">
+              <BrandMark size={34} inverted />
+              <span className="font-poster font-black text-lg uppercase tracking-[-0.04em]">
+                Cobalt Skies
+              </span>
+            </Link>
 
-      <div className="w-full max-w-md space-y-6 relative z-10">
-        {/* Header */}
-        <div className="text-center space-y-2">
-          <Link to="/" className="inline-flex items-center space-x-2">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cobalt-700 via-cobalt-500 to-electric-cyan flex items-center justify-center shadow-glow-cobalt">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-xl font-black font-display text-white uppercase tracking-wider">
-              COBALT<span className="text-electric-cyan">SKIES</span>
-            </span>
-          </Link>
-          <h2 className="text-2xl font-bold text-white font-display">Welcome Back</h2>
-          <p className="text-xs text-slate-400">
-            Sign in to access event registrations, e-tickets, and your fest profile
-          </p>
-        </div>
-
-        {/* Login Glass Card */}
-        <div className="p-8 rounded-3xl bg-navy-850/80 border border-cobalt-500/30 backdrop-blur-xl shadow-2xl space-y-6">
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Email Field */}
             <div>
-              <label className="text-xs font-semibold text-slate-300 block mb-1">
-                College Email Address
-              </label>
-              <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <span className="swiss-kicker text-swiss-acid">/ Delegate Sign In</span>
+              <h1 className="mt-3 font-poster font-black uppercase tracking-[-0.045em] leading-[0.9] text-4xl sm:text-5xl lg:text-6xl">
+                <MaskReveal immediate>
+                  Welcome{' '}
+                  <span className="font-editorial italic font-normal lowercase tracking-[-0.01em] text-[1.05em]">
+                    back.
+                  </span>
+                </MaskReveal>
+              </h1>
+              <p className="mt-5 text-sm text-swiss-paper/85 leading-relaxed max-w-sm">
+                Access your registered events, LAN tournament passes, team rosters, and payment receipts in one place.
+              </p>
+            </div>
+
+            <div className="pt-6 border-t border-swiss-paper/25 flex items-center justify-between font-index text-[10px] uppercase tracking-[0.18em] text-swiss-paper/75">
+              <span>Nov 20–22, 2026</span>
+              <span>Royal Crest Campus</span>
+            </div>
+          </div>
+
+          {/* Right Paper Form Column */}
+          <div className="lg:col-span-7 bg-swiss-paper-light p-8 sm:p-10 lg:p-12 flex flex-col justify-center">
+            <form onSubmit={handleSubmit} className="space-y-5 max-w-lg w-full mx-auto">
+              <div className="border-b border-swiss-ink/20 pb-4 mb-2">
+                <h2 className="font-poster font-extrabold text-2xl uppercase tracking-[-0.03em] text-swiss-ink">
+                  Account Credentials
+                </h2>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="login-email"
+                  className="block font-index text-[10px] font-semibold uppercase tracking-[0.16em] text-swiss-ink mb-2"
+                >
+                  College Email Address
+                </label>
                 <input
+                  id="login-email"
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@university.edu"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-navy-950 border border-cobalt-500/30 text-white text-xs placeholder-slate-500 focus:outline-none focus:border-electric-cyan"
+                  className="swiss-input"
                 />
               </div>
-            </div>
 
-            {/* Password Field */}
-            <div>
-              <div className="flex justify-between items-center mb-1">
-                <label className="text-xs font-semibold text-slate-300">Password</label>
-                <button
-                  type="button"
-                  onClick={() => setForgotModalOpen(true)}
-                  className="text-[11px] text-cobalt-400 hover:text-electric-cyan transition-colors"
-                >
-                  Forgot password?
-                </button>
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <label
+                    htmlFor="login-password"
+                    className="font-index text-[10px] font-semibold uppercase tracking-[0.16em] text-swiss-ink"
+                  >
+                    Password
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setForgotModalOpen(true)}
+                    className="font-index text-[10px] font-semibold uppercase tracking-[0.12em] text-swiss-cobalt hover:underline"
+                  >
+                    Forgot?
+                  </button>
+                </div>
+                <div className="relative">
+                  <input
+                    id="login-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
+                    className="swiss-input pr-11"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-swiss-subtle hover:text-swiss-ink transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
-              <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+
+              <label className="inline-flex items-center gap-2.5 cursor-pointer select-none">
                 <input
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-navy-950 border border-cobalt-500/30 text-white text-xs placeholder-slate-500 focus:outline-none focus:border-electric-cyan"
+                  type="checkbox"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
+                  className="w-4 h-4 accent-swiss-cobalt border border-swiss-ink rounded-none"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-            </div>
-
-            {/* Remember me */}
-            <div className="flex items-center">
-              <input
-                id="remember-me"
-                type="checkbox"
-                checked={rememberMe}
-                onChange={(e) => setRememberMe(e.target.checked)}
-                className="w-4 h-4 rounded bg-navy-950 border-cobalt-500/40 text-cobalt-600 focus:ring-cobalt-500"
-              />
-              <label htmlFor="remember-me" className="ml-2 text-xs text-slate-300">
-                Remember me on this browser
+                <span className="font-index text-[11px] uppercase tracking-[0.12em] text-swiss-muted">
+                  Remember this browser
+                </span>
               </label>
-            </div>
 
-            {/* Submit Button */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 rounded-xl font-bold text-sm bg-gradient-to-r from-cobalt-600 to-cobalt-700 hover:from-cobalt-500 hover:to-cobalt-600 text-white shadow-glow-cobalt transition-all disabled:opacity-50 flex items-center justify-center space-x-2"
-            >
-              {loading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin"></div>
-              ) : (
-                <>
-                  <span>Sign In to Account</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
-          </form>
-
-          {/* Quick Fill Credentials for Reviewers */}
-          <div className="pt-2 border-t border-cobalt-500/20 text-center">
-            <p className="text-[11px] font-mono text-slate-400 mb-2">Demo Quick-Fill Credentials:</p>
-            <div className="grid grid-cols-2 gap-2 text-[10px] font-mono">
-              <button
-                type="button"
-                onClick={() => handleQuickFill('student')}
-                className="py-1.5 px-2 rounded-lg bg-navy-950 hover:bg-navy-900 border border-cobalt-500/30 text-cobalt-300 transition-colors"
-              >
-                👤 Student Demo
+              <button type="submit" disabled={loading} className="btn-cobalt w-full disabled:opacity-50">
+                {loading ? (
+                  <span className="w-4 h-4 border-2 border-swiss-paper/40 border-t-swiss-paper animate-spin" />
+                ) : (
+                  <>
+                    <span>Sign In</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
               </button>
-              <button
-                type="button"
-                onClick={() => handleQuickFill('admin')}
-                className="py-1.5 px-2 rounded-lg bg-navy-950 hover:bg-navy-900 border border-amber-500/30 text-amber-300 transition-colors"
-              >
-                🛡️ Admin Console
-              </button>
-            </div>
-          </div>
 
-          {/* Signup link */}
-          <div className="text-center text-xs text-slate-400">
-            Don't have an account yet?{' '}
-            <Link to="/signup" className="font-semibold text-electric-cyan hover:underline">
-              Create an account
-            </Link>
+              {/* Demo Quick-Fill Credentials */}
+              <div className="pt-5 border-t border-swiss-ink/20 space-y-3">
+                <p className="font-index text-[10px] font-semibold uppercase tracking-[0.16em] text-swiss-subtle">
+                  Demo Quick-Fill
+                </p>
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleQuickFill('student')}
+                    className="py-2.5 px-3 border border-swiss-ink bg-swiss-paper font-index text-[10px] font-bold uppercase tracking-[0.14em] text-swiss-ink hover:bg-swiss-ink hover:text-swiss-paper transition-colors"
+                  >
+                    Student Account
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleQuickFill('admin')}
+                    className="py-2.5 px-3 border border-swiss-ink bg-swiss-paper font-index text-[10px] font-bold uppercase tracking-[0.14em] text-swiss-cobalt hover:bg-swiss-cobalt hover:text-swiss-paper transition-colors"
+                  >
+                    Admin Account
+                  </button>
+                </div>
+              </div>
+
+              <p className="text-xs text-swiss-muted pt-2">
+                New to Cobalt Skies?{' '}
+                <Link
+                  to="/signup"
+                  className="font-semibold text-swiss-cobalt underline underline-offset-4 hover:text-swiss-ink transition-colors"
+                >
+                  Create a delegate account
+                </Link>
+              </p>
+            </form>
           </div>
         </div>
       </div>
 
       {/* Forgot Password Modal */}
-      {forgotModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-navy-850 border border-cobalt-500/30 p-6 space-y-4">
-            <h3 className="text-base font-bold text-white font-display">Reset Your Password</h3>
-            <p className="text-xs text-slate-400">
-              Enter the email associated with your registration and we'll send reset instructions.
-            </p>
-            <form onSubmit={handleForgotPassword} className="space-y-3">
-              <input
-                type="email"
-                required
-                placeholder="Enter your email"
-                value={forgotEmail}
-                onChange={(e) => setForgotEmail(e.target.value)}
-                className="w-full px-3 py-2 rounded-xl bg-navy-950 border border-cobalt-500/30 text-white text-xs focus:outline-none focus:border-electric-cyan"
-              />
-              <div className="flex items-center space-x-2 pt-2">
+      {forgotModalOpen &&
+        createPortal(
+          <AnimatePresence>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setForgotModalOpen(false)}
+              className="fixed inset-0 z-[80] bg-swiss-ink/80 flex items-center justify-center p-4"
+            >
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 12 }}
+                transition={{ duration: 0.22, ease: SWISS_EASE }}
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-md bg-swiss-paper-light border border-swiss-ink shadow-brutal-cobalt-lg p-7 space-y-5"
+              >
+              <div className="flex items-start justify-between border-b border-swiss-ink/20 pb-3">
+                <div>
+                  <span className="font-index text-[10px] uppercase tracking-[0.16em] text-swiss-cobalt font-semibold">
+                    Account Recovery
+                  </span>
+                  <h3 className="font-poster font-black text-xl uppercase tracking-[-0.02em] text-swiss-ink mt-0.5">
+                    Reset Password
+                  </h3>
+                </div>
                 <button
                   type="button"
                   onClick={() => setForgotModalOpen(false)}
-                  className="flex-1 py-2 rounded-xl bg-navy-950 border border-slate-700 text-slate-300 text-xs font-semibold"
+                  aria-label="Close modal"
+                  className="p-1 text-swiss-muted hover:text-swiss-ink"
                 >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={forgotLoading}
-                  className="flex-1 py-2 rounded-xl bg-cobalt-600 hover:bg-cobalt-500 text-white text-xs font-bold"
-                >
-                  {forgotLoading ? 'Submitting...' : 'Send Link'}
+                  <X className="w-5 h-5" />
                 </button>
               </div>
-            </form>
-          </div>
-        </div>
-      )}
+
+              <p className="text-sm text-swiss-muted leading-relaxed">
+                Enter your registered email and we will send password reset instructions.
+              </p>
+
+              <form onSubmit={handleForgotPassword} className="space-y-4">
+                <input
+                  type="email"
+                  required
+                  placeholder="student@university.edu"
+                  value={forgotEmail}
+                  onChange={(e) => setForgotEmail(e.target.value)}
+                  className="swiss-input"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setForgotModalOpen(false)}
+                    className="btn-paper-outline py-3"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={forgotLoading}
+                    className="btn-cobalt py-3 disabled:opacity-50"
+                  >
+                    {forgotLoading ? 'Sending...' : 'Send Link'}
+                  </button>
+                </div>
+              </form>
+              </motion.div>
+            </motion.div>
+          </AnimatePresence>,
+          document.body
+        )}
     </div>
   );
 };

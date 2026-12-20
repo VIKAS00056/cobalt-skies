@@ -1,5 +1,7 @@
 import React from 'react';
-import { Search, Filter, SlidersHorizontal, X } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Search, X } from 'lucide-react';
+import { SWISS_EASE } from '../motion/MotionPrimitives';
 
 const CATEGORIES = [
   'All',
@@ -10,6 +12,12 @@ const CATEGORIES = [
   'Management',
   'Music & Dance',
   'Workshop',
+];
+
+const TYPES = [
+  { key: 'all', label: 'All' },
+  { key: 'solo', label: 'Solo' },
+  { key: 'team', label: 'Team' },
 ];
 
 export const EventFilters = ({
@@ -23,94 +31,100 @@ export const EventFilters = ({
   setSort,
 }) => {
   return (
-    <div className="space-y-4 mb-8">
-      {/* Top Search & Dropdown Bar */}
-      <div className="flex flex-col md:flex-row gap-3">
-        {/* Search Bar */}
-        <div className="relative flex-1">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+    <div className="space-y-5">
+      {/* Top Control Bar — sharp ruled Swiss toolbar */}
+      <div className="grid grid-cols-1 md:grid-cols-12 border border-swiss-ink bg-swiss-paper-light divide-y md:divide-y-0 md:divide-x divide-swiss-ink">
+        {/* Search */}
+        <div className="relative md:col-span-6 flex items-center">
+          <Search className="w-4 h-4 text-swiss-cobalt ml-4 shrink-0" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search events by title, description, or venue..."
-            className="w-full pl-10 pr-10 py-2.5 rounded-xl bg-navy-850/80 border border-cobalt-500/25 text-slate-100 text-sm placeholder-slate-400 focus:outline-none focus:border-electric-cyan focus:ring-1 focus:ring-electric-cyan transition-all"
+            placeholder="Search events, venues, or tracks..."
+            className="w-full px-3 py-3.5 bg-transparent text-sm font-ui text-swiss-ink placeholder:text-swiss-subtle focus:outline-none"
           />
           {search && (
             <button
+              type="button"
               onClick={() => setSearch('')}
-              className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-200"
+              aria-label="Clear search"
+              className="mr-3 p-1 text-swiss-subtle hover:text-swiss-ink transition-colors"
             >
               <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        {/* Participation Type Selector */}
-        <div className="flex rounded-xl bg-navy-850/80 border border-cobalt-500/25 p-1 text-xs font-semibold">
-          <button
-            onClick={() => setType('all')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
-              type === 'all'
-                ? 'bg-cobalt-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            All Types
-          </button>
-          <button
-            onClick={() => setType('solo')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
-              type === 'solo'
-                ? 'bg-cobalt-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Solo
-          </button>
-          <button
-            onClick={() => setType('team')}
-            className={`px-3 py-1.5 rounded-lg transition-all ${
-              type === 'team'
-                ? 'bg-cobalt-600 text-white shadow-sm'
-                : 'text-slate-400 hover:text-slate-200'
-            }`}
-          >
-            Team
-          </button>
+        {/* Solo / Team Segmented Control */}
+        <div className="md:col-span-3 flex items-stretch divide-x divide-swiss-ink/20">
+          {TYPES.map((item) => {
+            const active = type === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setType(item.key)}
+                className={`relative flex-1 py-3.5 font-index text-[10px] font-bold uppercase tracking-[0.16em] transition-colors ${
+                  active ? 'text-swiss-paper' : 'text-swiss-ink hover:bg-swiss-paper-2'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="event-type-pill"
+                    transition={{ duration: 0.24, ease: SWISS_EASE }}
+                    className="absolute inset-0 bg-swiss-ink"
+                  />
+                )}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Sorting Dropdown */}
-        <div className="flex items-center space-x-2">
+        {/* Sort */}
+        <div className="md:col-span-3 flex items-center bg-swiss-paper-light">
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="px-3 py-2.5 rounded-xl bg-navy-850/80 border border-cobalt-500/25 text-slate-200 text-xs font-medium focus:outline-none focus:border-electric-cyan"
+            aria-label="Sort events"
+            className="w-full h-full px-4 py-3.5 bg-transparent font-index text-[11px] font-semibold uppercase tracking-[0.12em] text-swiss-ink focus:outline-none cursor-pointer"
           >
             <option value="recent">Sort: Newest</option>
-            <option value="fee-low">Fee: Low to High</option>
-            <option value="fee-high">Fee: High to Low</option>
+            <option value="fee-low">Fee: Low → High</option>
+            <option value="fee-high">Fee: High → Low</option>
             <option value="popular">Most Popular</option>
-            <option value="title">Alphabetical (A-Z)</option>
+            <option value="title">Title (A → Z)</option>
           </select>
         </div>
       </div>
 
-      {/* Category Pills Slider */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none text-xs font-medium">
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat}
-            onClick={() => setCategory(cat)}
-            className={`whitespace-nowrap px-4 py-2 rounded-xl transition-all duration-200 ${
-              category === cat
-                ? 'bg-gradient-to-r from-cobalt-600 to-cobalt-700 text-white shadow-glow-cobalt border border-cobalt-400/40 font-semibold'
-                : 'bg-navy-850/60 hover:bg-navy-800 text-slate-400 hover:text-slate-200 border border-cobalt-500/15'
-            }`}
-          >
-            {cat}
-          </button>
-        ))}
+      {/* Category Index Tabs */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-swiss-ink/20">
+        {CATEGORIES.map((cat) => {
+          const active = category === cat;
+          return (
+            <button
+              key={cat}
+              type="button"
+              onClick={() => setCategory(cat)}
+              className={`relative whitespace-nowrap px-3.5 py-2 font-index text-[11px] font-semibold uppercase tracking-[0.14em] border transition-colors ${
+                active
+                  ? 'border-swiss-cobalt text-swiss-paper'
+                  : 'border-swiss-ink/25 bg-swiss-paper-light text-swiss-ink hover:border-swiss-ink'
+              }`}
+            >
+              {active && (
+                <motion.span
+                  layoutId="event-category-pill"
+                  transition={{ duration: 0.25, ease: SWISS_EASE }}
+                  className="absolute inset-0 bg-swiss-cobalt"
+                />
+              )}
+              <span className="relative z-10">{cat}</span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

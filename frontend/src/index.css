@@ -3,75 +3,101 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    background-color: #F4F1EA;
+    color: #0B0B0E;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
   body {
-    background-color: #050B18;
-    color: #f1f5f9;
+    background-color: #F4F1EA;
+    color: #0B0B0E;
     overflow-x: hidden;
+  }
+
+  /* Respect user motion preferences for CSS marquee/transitions */
+  @media (prefers-reduced-motion: reduce) {
+    .animate-marquee {
+      animation: none !important;
+    }
+    html {
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-/* Custom scrollbars */
+/* Tactile archival paper grain (extremely subtle, pure SVG, zero assets) */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.032'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 180px 180px;
+}
+
+/* Crisp Swiss architectural grid lines for dark arcade section */
+.arena-grid {
+  background-size: 48px 48px;
+  background-image:
+    linear-gradient(to right, rgba(244, 241, 234, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 241, 234, 0.06) 1px, transparent 1px);
+}
+
+/* Reusable Swiss Neo-Brutalist button & label primitives */
+@layer components {
+  .btn-cobalt {
+    @apply inline-flex items-center justify-center gap-2.5 bg-swiss-cobalt text-swiss-paper font-index text-xs font-semibold uppercase tracking-[0.14em] px-6 py-4 border border-swiss-ink transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal-ink active:translate-x-0 active:translate-y-0 active:shadow-none;
+  }
+
+  .btn-ink {
+    @apply inline-flex items-center justify-center gap-2.5 bg-swiss-ink text-swiss-paper font-index text-xs font-semibold uppercase tracking-[0.14em] px-6 py-4 border border-swiss-ink transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal-cobalt active:translate-x-0 active:translate-y-0 active:shadow-none;
+  }
+
+  .btn-paper-outline {
+    @apply inline-flex items-center justify-center gap-2.5 bg-transparent text-swiss-ink font-index text-xs font-semibold uppercase tracking-[0.14em] px-6 py-4 border border-swiss-ink transition-all duration-200 hover:bg-swiss-ink hover:text-swiss-paper;
+  }
+
+  .btn-acid {
+    @apply inline-flex items-center justify-center gap-2.5 bg-swiss-acid text-swiss-ink font-index text-xs font-bold uppercase tracking-[0.14em] px-5 py-3.5 border border-swiss-acid transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#0B3EFF] active:translate-x-0 active:translate-y-0 active:shadow-none;
+  }
+
+  .swiss-kicker {
+    @apply inline-flex items-center gap-2 font-index text-[11px] font-semibold uppercase tracking-[0.18em];
+  }
+
+  .swiss-input {
+    @apply w-full bg-swiss-paper-light border border-swiss-ink px-4 py-3 text-sm font-ui text-swiss-ink placeholder:text-swiss-subtle focus:outline-none focus:border-swiss-cobalt focus:ring-1 focus:ring-swiss-cobalt transition-colors rounded-none;
+  }
+}
+
+/* Marquee pause on hover */
+.marquee-track:hover .animate-marquee {
+  animation-play-state: paused;
+}
+
+/* Crisp custom scrollbars */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 9px;
+  height: 9px;
 }
 ::-webkit-scrollbar-track {
-  background: #050B18;
+  background: #EAE5DA;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e3a8a;
-  border-radius: 4px;
+  background: #0B0B0E;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #2563eb;
+  background: #0B3EFF;
 }
 
-/* Glassmorphism utility classes */
-.glass-panel {
-  background: rgba(11, 23, 51, 0.65);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(59, 130, 246, 0.2);
-}
-
-.glass-card {
-  background: rgba(15, 30, 65, 0.55);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(59, 130, 246, 0.15);
-  transition: all 0.3s ease;
-}
-
-.glass-card:hover {
-  border-color: rgba(0, 240, 255, 0.4);
-  box-shadow: 0 10px 30px -10px rgba(0, 71, 171, 0.4);
-}
-
-.glass-input {
-  background: rgba(8, 16, 38, 0.7);
-  border: 1px solid rgba(59, 130, 246, 0.25);
-  color: #f8fafc;
-}
-
-.glass-input:focus {
-  border-color: #38bdf8;
-  box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
-  outline: none;
-}
-
-/* Electric glow text */
-.text-glow-cobalt {
-  text-shadow: 0 0 20px rgba(37, 99, 235, 0.7), 0 0 40px rgba(0, 71, 171, 0.4);
-}
-
-.text-glow-cyan {
-  text-shadow: 0 0 20px rgba(0, 240, 255, 0.7), 0 0 40px rgba(6, 182, 212, 0.4);
-}
-
-/* Cyber grid background */
-.cyber-grid {
-  background-size: 40px 40px;
-  background-image: 
-    linear-gradient(to right, rgba(59, 130, 246, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+/* Clean print / Save PDF output: print ONLY the portaled E-Pass ticket */
+@media print {
+  #root {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #FFFFFF !important;
+    color: #0B0B0E !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
 }

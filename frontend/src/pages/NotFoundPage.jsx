@@ -1,31 +1,34 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
+import { MaskReveal } from '../components/motion/MotionPrimitives';
 
 export const NotFoundPage = () => {
   return (
-    <div className="min-h-[75vh] flex items-center justify-center px-4 py-16 text-center">
-      <div className="max-w-md mx-auto space-y-6">
-        <div className="w-16 h-16 rounded-2xl bg-cobalt-600/30 border border-cobalt-500/40 text-electric-cyan flex items-center justify-center mx-auto shadow-glow-cobalt">
-          <Sparkles className="w-8 h-8" />
-        </div>
-        <div className="space-y-2">
-          <span className="text-xs font-mono font-bold tracking-widest text-cobalt-400 uppercase">
-            Error 404 • Lost in Orbit
-          </span>
-          <h1 className="text-4xl font-black text-white font-display">Page Not Found</h1>
-          <p className="text-xs sm:text-sm text-slate-400">
-            The event stage, game arena, or page you are looking for does not exist or has been relocated in the festival schedule.
-          </p>
-        </div>
+    <div className="min-h-[78vh] bg-swiss-paper text-swiss-ink flex items-center justify-center px-4 py-16 border-b border-swiss-ink">
+      <div className="max-w-2xl w-full border border-swiss-ink bg-swiss-paper-light p-8 sm:p-14 shadow-brutal-cobalt-lg space-y-6">
+        <span className="swiss-kicker text-swiss-cobalt">/ Error 404 — Unlisted Stage</span>
 
-        <Link
-          to="/"
-          className="inline-flex items-center space-x-2 px-6 py-3 rounded-xl font-bold text-xs bg-cobalt-600 hover:bg-cobalt-500 text-white shadow-glow-cobalt transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Return to Fest Home</span>
-        </Link>
+        <h1 className="font-poster font-black uppercase tracking-[-0.06em] leading-[0.84] text-[100px] sm:text-[148px] text-swiss-ink">
+          <MaskReveal immediate>
+            4<span className="text-swiss-cobalt">0</span>4
+          </MaskReveal>
+        </h1>
+
+        <p className="text-sm sm:text-base text-swiss-muted max-w-md leading-relaxed">
+          This route does not exist on the Cobalt Skies 2026 schedule. It may have moved or the URL has a typo.
+        </p>
+
+        <div className="pt-2 flex flex-col sm:flex-row gap-3">
+          <Link to="/" className="btn-cobalt">
+            <ArrowLeft className="w-4 h-4" />
+            <span>Return Home</span>
+          </Link>
+          <Link to="/events" className="btn-paper-outline">
+            <span>Browse Events</span>
+            <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
       </div>
     </div>
   );
