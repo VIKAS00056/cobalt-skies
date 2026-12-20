@@ -1,7 +1,8 @@
 {
   "name": "cobalt-skies",
   "version": "1.0.0",
-  "description": "COBALT SKIES - National Level College Fest Management & Ticketing Platform",
+  "description": "COBALT SKIES 2026 - National Level College Fest Management & Ticketing Platform",
+  "homepage": "https://cobalt-skies.pages.dev/",
   "scripts": {
     "start:backend": "cd backend && npm start",
     "dev:backend": "cd backend && npm run dev",
